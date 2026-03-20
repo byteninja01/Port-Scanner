@@ -1,0 +1,107 @@
+{
+  "21": {
+    "service": "FTP",
+    "description": "File Transfer Protocol",
+    "risk": "High"
+  },
+  "22": {
+    "service": "SSH",
+    "description": "Secure Shell",
+    "risk": "Medium"
+  },
+  "23": {
+    "service": "Telnet",
+    "description": "Telnet Remote Login",
+    "risk": "Critical"
+  },
+  "25": {
+    "service": "SMTP",
+    "description": "Simple Mail Transfer Protocol",
+    "risk": "Medium"
+  },
+  "53": {
+    "service": "DNS",
+    "description": "Domain Name System",
+    "risk": "Low"
+  },
+  "80": {
+    "service": "HTTP",
+    "description": "Hypertext Transfer Protocol",
+    "risk": "Medium"
+  },
+  "110": {
+    "service": "POP3",
+    "description": "Post Office Protocol v3",
+    "risk": "Medium"
+  },
+  "111": {
+    "service": "RPCBind",
+    "description": "RPC Bind",
+    "risk": "High"
+  },
+  "135": {
+    "service": "RPC",
+    "description": "Remote Procedure Call",
+    "risk": "Medium"
+  },
+  "139": {
+    "service": "NetBIOS",
+    "description": "NetBIOS Session Service",
+    "risk": "High"
+  },
+  "143": {
+    "service": "IMAP",
+    "description": "Internet Message Access Protocol",
+    "risk": "Medium"
+  },
+  "443": {
+    "service": "HTTPS",
+    "description": "HTTP Secure",
+    "risk": "Low"
+  },
+  "445": {
+    "service": "SMB",
+    "description": "Windows File Sharing",
+    "risk": "High"
+  },
+  "1433": {
+    "service": "MSSQL",
+    "description": "Microsoft SQL Server",
+    "risk": "High"
+  },
+  "3306": {
+    "service": "MySQL",
+    "description": "MySQL Database",
+    "risk": "High"
+  },
+  "3389": {
+    "service": "RDP",
+    "description": "Remote Desktop Protocol",
+    "risk": "High"
+  },
+  "5432": {
+    "service": "PostgreSQL",
+    "description": "PostgreSQL Database",
+    "risk": "Medium"
+  },
+  "5900": {
+    "service": "VNC",
+    "description": "Virtual Network Computing",
+    "risk": "High"
+  },
+  "6379": {
+    "service": "Redis",
+    "description": "Redis Key-Value Store",
+    "risk": "Medium"
+  },
+  "8080": {
+    "service": "HTTP-Proxy",
+    "description": "HTTP Alternate",
+    "risk": "Medium"
+  },
+  "27017": {
+    "service": "MongoDB",
+    "description": "MongoDB Database",
+    "risk": "High"
+  }
+}

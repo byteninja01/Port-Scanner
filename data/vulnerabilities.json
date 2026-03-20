@@ -1,0 +1,106 @@
+{
+  "21": [
+    {
+      "name": "Anonymous FTP Login",
+      "cve": "N/A",
+      "severity": "Medium",
+      "cvss": 5.3,
+      "exploit_available": true,
+      "attack_type": "Information Disclosure"
+    },
+    {
+      "name": "Cleartext Authentication",
+      "cve": "N/A",
+      "severity": "High",
+      "cvss": 7.5,
+      "exploit_available": true,
+      "attack_type": "Credential Theft"
+    }
+  ],
+  "22": [
+    {
+      "name": "Weak SSH Ciphers",
+      "cve": "N/A",
+      "severity": "Low",
+      "cvss": 3.7,
+      "exploit_available": false,
+      "attack_type": "Cryptographic Issue"
+    }
+  ],
+  "23": [
+    {
+      "name": "Cleartext Authentication",
+      "cve": "N/A",
+      "severity": "Critical",
+      "cvss": 9.0,
+      "exploit_available": true,
+      "attack_type": "Credential Theft / Execution"
+    }
+  ],
+  "135": [
+    {
+      "name": "MSRPC DCOM Vulnerabilities",
+      "cve": "CVE-2003-0352",
+      "severity": "High",
+      "cvss": 8.5,
+      "exploit_available": true,
+      "attack_type": "RCE"
+    }
+  ],
+  "445": [
+    {
+      "name": "EternalBlue",
+      "cve": "CVE-2017-0144",
+      "severity": "Critical",
+      "cvss": 9.8,
+      "exploit_available": true,
+      "attack_type": "RCE"
+    },
+    {
+      "name": "SMBv1 Enabled",
+      "cve": "N/A",
+      "severity": "High",
+      "cvss": 7.5,
+      "exploit_available": true,
+      "attack_type": "Lateral Movement"
+    }
+  ],
+  "1433": [
+    {
+      "name": "Default Credentials (sa)",
+      "cve": "N/A",
+      "severity": "Critical",
+      "cvss": 9.8,
+      "exploit_available": true,
+      "attack_type": "Authentication Bypass / RCE"
+    }
+  ],
+  "3306": [
+    {
+      "name": "Exposed Database Service",
+      "cve": "N/A",
+      "severity": "High",
+      "cvss": 7.5,
+      "exploit_available": true,
+      "attack_type": "Data Breach / Brute Force"
+    }
+  ],
+  "3389": [
+    {
+      "name": "BlueKeep",
+      "cve": "CVE-2019-0708",
+      "severity": "Critical",
+      "cvss": 9.8,
+      "exploit_available": true,
+      "attack_type": "RCE"
+    },
+    {
+      "name": "Man-in-the-Middle (NLA Disabled)",
+      "cve": "N/A",
+      "severity": "High",
+      "cvss": 7.5,
+      "exploit_available": true,
+      "attack_type": "MitM / Credential Theft"
+    }
+  ]
+}

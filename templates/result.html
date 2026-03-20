@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Scan Results - SPSD</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <button id="themeToggle" class="theme-toggle" onclick="toggleTheme()">
+        <i class="fas fa-sun" id="themeIcon"></i>
+    </button>
+    <div class="container">
+        
+        <div class="glass-panel fade-in">
+            <!-- Header Actions -->
+            <div class="results-top-bar fade-in">
+                <a href="{{ url_for('index') }}" class="btn-secondary btn-sm">
+                    <i class="fas fa-arrow-left"></i> New Scan
+                </a>
+                <a href="{{ url_for('export_report') }}" class="btn-action btn-sm">
+                    <i class="fas fa-file-export"></i> Export JSON
+                </a>
+            </div>
+
+            <div class="results-header" style="margin-top: 20px;">
+                <div class="target-info">
+                    <h2>Target: {{ target }}</h2>
+                    <p>Scan Type: <strong style="color:var(--color-accent); text-transform:uppercase;">{{ scan_type }}</strong> &nbsp;|&nbsp; Completed in {{ scan_duration }}s</p>
+                </div>
+                <div class="risk-badge risk-{{ risk_analysis.level }}">
+                    {% if risk_analysis.level in ['CRITICAL', 'HIGH'] %}
+                        <i class="fas fa-radiation"></i>
+                    {% elif risk_analysis.level == 'MEDIUM' %}
+                        <i class="fas fa-exclamation-triangle"></i>
+                    {% else %}
+                        <i class="fas fa-shield-check"></i>
+                    {% endif %}
+                    {{ risk_analysis.level }} RISK
+                </div>
+            </div>
+
+            <!-- Risk Meter -->
+            <div class="risk-meter-container fade-in delay-1">
+                <div class="risk-meter-labels">
+                    <span>Safe (0)</span>
+                    <span style="color:var(--text-primary); font-weight:800; font-size:1.1rem;">Risk Score: {{ risk_analysis.score }}/100</span>
+                    <span class="text-critical">Critical (100)</span>
+                </div>
+                <div class="progress-track">
+                    <div class="progress-fill" style="width: {{ risk_analysis.score }}%; background-color: 
+                        {% if risk_analysis.score < 20 %}var(--color-green)
+                        {% elif risk_analysis.score < 50 %}var(--color-yellow)
+                        {% elif risk_analysis.score < 80 %}var(--color-red)
+                        {% else %}var(--color-critical){% endif %}
+                    ;"></div>
+                </div>
+            </div>
+
+            <!-- Visual Stats & Severity Breakdown -->
+            <div class="stats-grid fade-in delay-1">
+                <!-- Port Status -->
+                <div class="stat-card">
+                    <div class="stat-title"><i class="fas fa-chart-pie"></i> Port Status</div>
+                    <div class="stat-value">{{ risk_analysis.stats.total }} Scanned</div>
+                    <div class="stat-bars">
+                        <div class="stat-bar-item text-critical">
+                            <span>Open</span> <strong>{{ risk_analysis.stats.open }}</strong>
+                        </div>
+                        <div class="stat-bar-item text-low">
+                            <span>Closed</span> <strong>{{ risk_analysis.stats.closed }}</strong>
+                        </div>
+                        <div class="stat-bar-item text-medium">
+                            <span>Filtered</span> <strong>{{ risk_analysis.stats.filtered }}</strong>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Severity Breakdown -->
+                <div class="stat-card">
+                    <div class="stat-title"><i class="fas fa-fire"></i> Severity Breakdown</div>
+                    <div class="stat-value">{{ risk_analysis.severity_counts.Critical + risk_analysis.severity_counts.High + risk_analysis.severity_counts.Medium + risk_analysis.severity_counts.Low }} Total Issues</div>
+                    <div class="severity-badges">
+                        <div class="sev-badge critical" title="Critical">
+                            <i class="fas fa-skull"></i> {{ risk_analysis.severity_counts.Critical }}
+                        </div>
+                        <div class="sev-badge high" title="High">
+                            <i class="fas fa-radiation"></i> {{ risk_analysis.severity_counts.High }}
+                        </div>
+                        <div class="sev-badge medium" title="Medium">
+                            <i class="fas fa-exclamation-circle"></i> {{ risk_analysis.severity_counts.Medium }}
+                        </div>
+                        <div class="sev-badge low" title="Low">
+                            <i class="fas fa-info-circle"></i> {{ risk_analysis.severity_counts.Low }}
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- OS Detection (if full scan) -->
+                {% if risk_analysis.os_matches %}
+                <div class="stat-card">
+                    <div class="stat-title"><i class="fas fa-desktop"></i> OS Detected</div>
+                    <div class="os-match-list">
+                        {% for os in risk_analysis.os_matches[:2] %}
+                            <div class="os-item">
+                                <i class="fab fa-windows" style="color:var(--color-accent)"></i> 
+                                <span>{{ os.name }} ({{ os.accuracy }}% match)</span>
+                            </div>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- AI Insight / Attack Simulation -->
+            {% if risk_analysis.attack_simulations %}
+            <div class="ai-insight-panel fade-in delay-2">
+                <div class="ai-header">
+                    <i class="fas fa-brain"></i> Risk Insights & Attack Simulation
+                </div>
+                <ul class="insight-list">
+                    {% for sim in risk_analysis.attack_simulations %}
+                        <li><i class="fas fa-angle-right"></i> {{ sim }}</li>
+                    {% endfor %}
+                </ul>
+            </div>
+            {% endif %}
+
+            <div class="dashboard-grid fade-in delay-2" style="margin-top: 30px;">
+                
+                <!-- Ports Column -->
+                <div class="ports-section">
+                    <h3 class="section-title">
+                        <i class="fas fa-network-wired text-accent"></i> Identified Open Ports ({{ risk_analysis.ports|length }})
+                    </h3>
+                    
+                    {% if risk_analysis.ports %}
+                        <div class="ports-container">
+                            {% for port in risk_analysis.ports %}
+                            <div class="port-card interactive-card" onclick="toggleDetails('details-{{port.port}}')">
+                                <div class="port-risk-indicator port-risk-{{ port.risk_level }}"></div>
+                                
+                                <div class="port-card-header">
+                                    <span class="port-number">
+                                        <!-- specific icons -->
+                                        {% if port.port == 21 %}<i class="fas fa-file-upload icon-port"></i>
+                                        {% elif port.port in [22, 23] %}<i class="fas fa-terminal icon-port"></i>
+                                        {% elif port.port in [80, 443, 8080] %}<i class="fas fa-globe icon-port"></i>
+                                        {% elif port.port in [135, 139, 445] %}<i class="fas fa-folder-open icon-port"></i>
+                                        {% elif port.port in [1433, 3306, 5432, 27017] %}<i class="fas fa-database icon-port"></i>
+                                        {% elif port.port in [3389, 5900] %}<i class="fas fa-desktop icon-port"></i>
+                                        {% else %}<i class="fas fa-network-wired icon-port"></i>{% endif %}
+                                        {{ port.port }}
+                                    </span>
+                                    <span class="port-service">{{ port.service|upper }}</span>
+                                </div>
+                                
+                                <p class="service-desc">{{ port.description }}</p>
+                                
+                                <div style="display:flex; justify-content: space-between; align-items: center; font-size: 0.9rem;">
+                                    <span>Base Risk:</span>
+                                    <strong class="text-{{ port.risk_level|lower }}">{{ port.risk_level }}</strong>
+                                </div>
+                                
+                                <div class="click-to-expand">
+                                    <i class="fas fa-chevron-down"></i> Click to expand details
+                                </div>
+                                
+                                <!-- Hidden Detailed Expansion -->
+                                <div class="port-details" id="details-{{port.port}}">
+                                    <hr class="card-divider">
+                                    <div class="detail-row">
+                                        <strong>Version:</strong> <span>{{ port.version or 'Unknown' }}</span>
+                                    </div>
+                                    <div class="detail-row">
+                                        <strong>Product:</strong> <span>{{ port.product or 'Unknown' }}</span>
+                                    </div>
+                                    <div class="detail-row">
+                                        <strong>Extra Info:</strong> <span>{{ port.extrainfo or 'None' }}</span>
+                                    </div>
+                                    
+                                    {% if port.vulnerabilities %}
+                                    <div class="vuln-list">
+                                        <strong style="font-size: 0.85rem; color: var(--text-primary); margin-bottom: 8px; display:block;">Known Vulnerabilities & Exploits:</strong>
+                                        {% for vuln in port.vulnerabilities %}
+                                        <div class="vuln-item detailed-vuln">
+                                            <div style="display:flex; align-items:center; gap:8px;">
+                                                <i class="fas fa-bug vuln-severity-{{ vuln.severity }}"></i>
+                                                <span style="font-weight:600;">{{ vuln.name }}</span>
+                                            </div>
+                                            <div class="vuln-meta">
+                                                <span class="badge {{ 'badge-cve' if vuln.cve != 'N/A' else '' }}">{{ vuln.cve }}</span>
+                                                {% if vuln.cvss %}
+                                                    <span class="badge badge-cvss" data-score="{{ vuln.cvss }}">CVSS: {{ vuln.cvss }}</span>
+                                                {% endif %}
+                                                {% if vuln.exploit_available %}
+                                                    <span class="badge badge-exploit">Exploit Available</span>
+                                                {% endif %}
+                                            </div>
+                                            {% if vuln.attack_type %}
+                                                <div class="vuln-attack-type">
+                                                    <i class="fas fa-bolt"></i> Type: {{ vuln.attack_type }}
+                                                </div>
+                                            {% endif %}
+                                        </div>
+                                        {% endfor %}
+                                    </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <div style="padding: 40px; text-align: center; border: 1px dashed rgba(255,255,255,0.2); border-radius: 12px; color: var(--color-green);">
+                            <i class="fas fa-shield-alt fa-3x" style="margin-bottom: 15px;"></i>
+                            <h3>No Open Ports Detected</h3>
+                            <p>Great! No unexpected ports were found open in the scanned range.</p>
+                        </div>
+                    {% endif %}
+                </div>
+                
+                <!-- Recommendations Column -->
+                <div class="recommendations-section">
+                    <h3 class="section-title">
+                        <i class="fas fa-clipboard-check" style="color:var(--color-green)"></i> Remediation Plan
+                    </h3>
+                    
+                    <div class="recommendations-panel">
+                        <ul class="rec-list">
+                            {% for rec in recommendations %}
+                            <!-- Parsing the priority brackets for styling -->
+                            <li class="rec-item">
+                                <div class="rec-icon">
+                                    <i class="fas fa-wrench"></i>
+                                </div>
+                                <div class="rec-text">
+                                    {% if "[CRITICAL" in rec %}
+                                        <span class="rec-badge badge-critical">CRITICAL</span>
+                                        {{ rec.split('] ')[1] if '] ' in rec else rec }}
+                                    {% elif "[HIGH" in rec %}
+                                        <span class="rec-badge badge-high">HIGH</span>
+                                        {{ rec.split('] ')[1] if '] ' in rec else rec }}
+                                    {% elif "[MEDIUM" in rec %}
+                                        <span class="rec-badge badge-medium">MEDIUM</span>
+                                        {{ rec.split('] ')[1] if '] ' in rec else rec }}
+                                    {% elif "[LOW" in rec %}
+                                        <span class="rec-badge badge-low">LOW</span>
+                                        {{ rec.split('] ')[1] if '] ' in rec else rec }}
+                                    {% elif "[SAFE" in rec %}
+                                        <span class="rec-badge badge-safe">SAFE</span>
+                                        {{ rec.split('] ')[1] if '] ' in rec else rec }}
+                                    {% else %}
+                                        {{ rec }}
+                                    {% endif %}
+                                </div>
+                            </li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                </div>
+                
+            </div>
+            
+        </div>
+    </div>
+
+    <script>
+        function toggleDetails(id) {
+            const el = document.getElementById(id);
+            if(el.style.display === 'block') {
+                el.style.display = 'none';
+            } else {
+                el.style.display = 'block';
+            }
+        }
+        
+        function toggleTheme() {
+            const html = document.documentElement;
+            const icon = document.getElementById('themeIcon');
+            if (html.getAttribute('data-theme') === 'dark') {
+                html.setAttribute('data-theme', 'light');
+                icon.className = 'fas fa-moon';
+                localStorage.setItem('spsd_theme', 'light');
+            } else {
+                html.setAttribute('data-theme', 'dark');
+                icon.className = 'fas fa-sun';
+                localStorage.setItem('spsd_theme', 'dark');
+            }
+        }
+        
+        // Init theme on load
+        if(localStorage.getItem('spsd_theme') === 'light') {
+            document.documentElement.setAttribute('data-theme', 'light');
+            document.getElementById('themeIcon').className = 'fas fa-moon';
+        }
+    </script>
+</body>
+</html>

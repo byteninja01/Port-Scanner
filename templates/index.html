@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Port Scanner Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <button id="themeToggle" class="theme-toggle" onclick="toggleTheme()">
+        <i class="fas fa-sun" id="themeIcon"></i>
+    </button>
+    <div class="container fade-in">
+        
+        <div class="safety-banner">
+            <i class="fas fa-exclamation-triangle"></i>
+            <div>
+                <strong>WARNING:</strong> This tool is for authorized use only. Scanning networks without explicit permission is illegal. Only scan IPs you own or have authorization to test (e.g., 127.0.0.1).
+            </div>
+        </div>
+
+        <div class="glass-panel text-center">
+            <div class="header">
+                <h1>Smart Port Scanner</h1>
+                <p>Advanced footprinting, risk analysis, and remediation dashboard.</p>
+            </div>
+
+            {% with messages = get_flashed_messages() %}
+              {% if messages %}
+                <div class="flash-messages">
+                {% for message in messages %}
+                  <div class="flash">{{ message }}</div>
+                {% endfor %}
+                </div>
+              {% endif %}
+            {% endwith %}
+
+            <form method="POST" class="scan-form" id="mainScanForm">
+                <div class="input-group">
+                    <input type="text" name="target" placeholder="Enter IP Address (e.g., 127.0.0.1)" required>
+                </div>
+                <div class="input-group">
+                    <select name="scan_type" class="scan-select">
+                        <option value="quick">⚡ Quick Scan (Top 1000 ports)</option>
+                        <option value="full">🔍 Full Scan (All 65535 ports + OS)</option>
+                        <option value="stealth">👻 Stealth Scan (SYN)</option>
+                        <option value="vuln">🛡️ Vulnerability Scan (Nmap Scripts)</option>
+                    </select>
+                </div>
+                <!-- Loading state indicator overlay via JS -->
+                <button type="submit" class="scan-btn" id="scanBtn" onclick="showLoading(event)">
+                    <i class="fas fa-search"></i> Initiate Scan
+                </button>
+            </form>
+            
+            <div id="loadingIndicator" style="display:none; margin-top: 30px; color: var(--color-accent);">
+                <i class="fas fa-spinner fa-spin fa-3x" style="margin-bottom: 20px;"></i>
+                <h3 id="loadingPhaseText">Initializing Nmap Engine...</h3>
+                <p style="margin-top: 10px; color: var(--text-secondary);">This may take anywhere from a few seconds to a few minutes depending on the scan type.</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function showLoading(e) {
+            const form = document.getElementById('mainScanForm');
+            if(form.reportValidity()) {
+                document.getElementById('scanBtn').style.display = 'none';
+                document.getElementById('loadingIndicator').style.display = 'block';
+                
+                // Simulate progressive phases for UX
+                const phases = [
+                    "Initializing Nmap Engine...",
+                    "Discovering target reachability...",
+                    "Scanning for open ports...",
+                    "Performing service version detection...",
+                    "Checking vulnerabilities matching services...",
+                    "Aggregating final risk data..."
+                ];
+                let i = 1;
+                const phaseText = document.getElementById('loadingPhaseText');
+                
+                setInterval(() => {
+                    if(i < phases.length) {
+                        phaseText.innerText = phases[i];
+                        i++;
+                    }
+                }, 4000); // Update roughly every 4 seconds
+            }
+        }
+        
+        function toggleTheme() {
+            const html = document.documentElement;
+            const icon = document.getElementById('themeIcon');
+            if (html.getAttribute('data-theme') === 'dark') {
+                html.setAttribute('data-theme', 'light');
+                icon.className = 'fas fa-moon';
+                localStorage.setItem('spsd_theme', 'light');
+            } else {
+                html.setAttribute('data-theme', 'dark');
+                icon.className = 'fas fa-sun';
+                localStorage.setItem('spsd_theme', 'dark');
+            }
+        }
+        
+        // Init theme on load
+        if(localStorage.getItem('spsd_theme') === 'light') {
+            document.documentElement.setAttribute('data-theme', 'light');
+            document.getElementById('themeIcon').className = 'fas fa-moon';
+        }
+    </script>
+</body>
+</html>
