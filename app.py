@@ -2,6 +2,8 @@ from flask import Flask, render_template, request, redirect, url_for, flash, jso
 import os
 import time
 import json
+import psutil
+from datetime import datetime
 
 from scanner import PortScanner
 from parser import parse_scan_data
@@ -65,7 +67,11 @@ def index():
         
         return render_template('result.html', **context)
         
-    return render_template('index.html')
+    # Auto-detect visitor's IP for the plug animation
+    visitor_ip = request.headers.get('X-Forwarded-For', request.remote_addr)
+    if visitor_ip and ',' in visitor_ip:
+        visitor_ip = visitor_ip.split(',')[0].strip()
+    return render_template('index.html', auto_ip=visitor_ip or '127.0.0.1')
 
 @app.route('/export')
 def export_report():
@@ -76,6 +82,36 @@ def export_report():
     else:
         flash("No scan data available to export.")
         return redirect(url_for('index'))
+
+@app.route('/api/local_ports')
+def local_ports():
+    try:
+        connections = psutil.net_connections(kind='inet')
+        port_data = []
+        for conn in connections:
+            if conn.status in ['LISTEN', 'ESTABLISHED']:
+                proc_name = "Unknown"
+                try:
+                    if conn.pid:
+                        proc = psutil.Process(conn.pid)
+                        proc_name = proc.name()
+                except (psutil.NoSuchProcess, psutil.AccessDenied):
+                    pass
+                
+                port_data.append({
+                    "process": proc_name,
+                    "pid": conn.pid,
+                    "local_address": f"{conn.laddr.ip}:{conn.laddr.port}" if conn.laddr else '',
+                    "remote_address": f"{conn.raddr.ip}:{conn.raddr.port}" if conn.raddr else 'N/A',
+                    "status": conn.status,
+                    "timestamp": datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+                })
+        
+        # Sort so identifiable processes are at top, and alphabetized
+        port_data.sort(key=lambda x: (x['process'] == 'Unknown', x['process'].lower()))
+        return jsonify({"status": "success", "data": port_data[:200]})
+    except Exception as e:
+        return jsonify({"status": "error", "message": str(e)}), 500
 
 if __name__ == '__main__':
     app.run(debug=True, port=5000)

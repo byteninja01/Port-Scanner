@@ -1,7 +1,7 @@
 {
     "target": "127.0.0.1",
     "scan_type": "quick",
-    "scan_duration": 55.99,
+    "scan_duration": 8.38,
     "timeline": [
         {
             "phase": "Initialization",
@@ -9,11 +9,11 @@
         },
         {
             "phase": "Port Scan & Service Detection",
-            "duration": 55.96
+            "duration": 8.38
         },
         {
             "phase": "Total Scan Time",
-            "duration": 55.99
+            "duration": 8.38
         }
     ],
     "risk_analysis": {

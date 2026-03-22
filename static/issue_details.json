@@ -1,0 +1,104 @@
+{
+    "21": {
+        "title": "FTP (File Transfer Protocol)",
+        "description": "Port 21 is used for FTP, which transmits data in cleartext. This means any passwords or data transferred can be easily intercepted by an attacker on the same network using packet sniffing tools.",
+        "remediation_steps": [
+            "Disable anonymous FTP access immediately.",
+            "Switch to a secure alternative like SFTP (SSH File Transfer Protocol) running on Port 22.",
+            "If FTP must be used, enforce FTPS (FTP over SSL/TLS) and ensure strong, complex passwords are required."
+        ]
+    },
+    "22": {
+        "title": "SSH (Secure Shell)",
+        "description": "SSH provides secure command-line access. While secure by design, exposing it directly to the public internet invites brute-force attacks and vulnerability scanning.",
+        "remediation_steps": [
+            "Disable root login over SSH (`PermitRootLogin no` in sshd_config).",
+            "Use SSH Key-based authentication instead of passwords.",
+            "Change the default Port 22 to a non-standard port to avoid automated scanners.",
+            "Restrict access using a firewall to specific, trusted IP addresses."
+        ]
+    },
+    "23": {
+        "title": "Telnet",
+        "description": "Telnet operates in entirely cleartext. All commands, usernames, and passwords sent over Telnet are vulnerable to trivial interception.",
+        "remediation_steps": [
+            "Completely disable the Telnet service on your servers and network equipment.",
+            "Replace Telnet with SSH (Port 22), which provides encrypted remote management.",
+            "Block Port 23 inbound and outbound at the perimeter firewall."
+        ]
+    },
+    "80": {
+        "title": "HTTP (Hypertext Transfer Protocol)",
+        "description": "Port 80 serves unencrypted web traffic. Data transmitted can be modified in transit (Man-in-the-Middle attacks) or easily read by unauthorized parties.",
+        "remediation_steps": [
+            "Implement an SSL/TLS certificate on the web server.",
+            "Configure a strict 301 Redirect from HTTP (Port 80) to HTTPS (Port 443).",
+            "Enable HSTS (HTTP Strict Transport Security) headers to force future connections over HTTPS."
+        ]
+    },
+    "135": {
+        "title": "MSRPC (Microsoft RPC)",
+        "description": "Port 135 is used for remote procedure calls in Windows environments. Exposing this port to the internet allows attackers to glean sensitive active directory information or perform exploit attempts.",
+        "remediation_steps": [
+            "Block Port 135 at your edge/perimeter firewall.",
+            "Ensure Windows Firewall is actively dropping unauthenticated incoming requests.",
+            "Keep Windows fully patched to prevent exploitation of RPC vulnerabilities."
+        ]
+    },
+    "139": {
+        "title": "NetBIOS / SMB",
+        "description": "Port 139 is associated with NetBIOS and early SMB traffic. Exposing this reveals hostnames, domain details, shares, and invites remote code execution vulnerabilities.",
+        "remediation_steps": [
+            "Block Port 139 at the edge firewall.",
+            "Disable NetBIOS over TCP/IP in your network adapter settings if not strictly required internally.",
+            "Ensure endpoints are up to date."
+        ]
+    },
+    "445": {
+        "title": "SMB (Server Message Block)",
+        "description": "Port 445 is the primary port for modern Microsoft SMB file sharing. When exposed to the internet, it is heavily targeted for ransomware (like WannaCry via EternalBlue) and unauthorized file access.",
+        "remediation_steps": [
+            "Absolutely block Port 445 from public internet exposure.",
+            "Disable SMBv1 completely on all Windows machines.",
+            "Require SMB Signing to prevent relay attacks internally."
+        ]
+    },
+    "1433": {
+        "title": "Microsoft SQL Server",
+        "description": "Exposing Port 1433 publicly allows attackers to attempt brute-force attacks against the 'sa' account or exploit SQL vulnerabilities directly from the internet.",
+        "remediation_steps": [
+            "Block external access to Port 1433.",
+            "Restrict access to the database only from the specific localized application server IP.",
+            "Use strong credentials and consider enabling encrypted connections to SQL Server."
+        ]
+    },
+    "3306": {
+        "title": "MySQL Database",
+        "description": "Port 3306 is the default MySQL port. External exposure risks unauthenticated attacks, zero-days, or brute-force dictionary attacks taking down the database.",
+        "remediation_steps": [
+            "Do not bind MySQL to `0.0.0.0`. Bind it to `127.0.0.1` or the specific internal network IP.",
+            "Enforce strict firewall rules so only the web/app server can communicate with Port 3306.",
+            "Use strong passwords and avoid the default `root` user for application access."
+        ]
+    },
+    "3389": {
+        "title": "RDP (Remote Desktop Protocol)",
+        "description": "Port 3389 is highly targeted by ransomware gangs seeking an initial foothold. Brute-forcing passwords or exploiting unpatched RDP services like BlueKeep is common.",
+        "remediation_steps": [
+            "Never expose RDP 3389 directly to the internet.",
+            "Access RDP only through a secure VPN tunnel or a heavily monitored RD Gateway.",
+            "Enforce Network Level Authentication (NLA).",
+            "Enable Account Lockout policies after a few failed attempts."
+        ]
+    },
+    "default": {
+        "title": "General Open Port Risk",
+        "description": "Any open port represents a potential attack surface. If a service running on the port becomes vulnerable or is poorly configured, an attacker can exploit it to gain unauthorized access.",
+        "remediation_steps": [
+            "Review if the service is absolutely necessary for business operations.",
+            "If unnecessary, stop the service and disable it from automatically starting.",
+            "If necessary, restrict access via firewall to only the trusted IP addresses that require it.",
+            "Keep the underlying software/service fully updated and patched."
+        ]
+    }
+}

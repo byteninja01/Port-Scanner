@@ -6,13 +6,188 @@
     <title>Smart Port Scanner Dashboard</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* ── Hero layout ── */
+        .hero-split {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 40px;
+            flex-wrap: wrap;
+        }
+        .hero-left { flex: 1; min-width: 300px; }
+
+        /* ── Stage container ── */
+        .plug-stage {
+            position: relative;
+            width: 280px;
+            flex-shrink: 0;
+            height: 480px;
+            user-select: none;
+        }
+
+        /* ── Status label ── */
+        #plugStatus {
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            text-align: center;
+            font-size: 0.78rem;
+            letter-spacing: 2.5px;
+            text-transform: uppercase;
+            color: #c8ff00;
+            font-weight: 700;
+            pointer-events: none;
+            z-index: 30;
+        }
+        #plugSubStatus {
+            position: absolute;
+            top: 18px; left: 0; right: 0;
+            text-align: center;
+            font-size: 0.62rem;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            color: rgba(255,255,255,0.35);
+            pointer-events: none;
+            z-index: 30;
+        }
+
+        /* ── Socket SVG (static, top half) ── */
+        #socketSvg {
+            position: absolute;
+            top: 40px;
+            left: 50%;
+            transform: translateX(-50%);
+            pointer-events: none;
+            filter: drop-shadow(0 0 10px rgba(0,255,100,0.45));
+            transition: filter 0.4s;
+        }
+        #socketSvg.connected {
+            filter: drop-shadow(0 0 26px rgba(0,255,100,1));
+        }
+
+        /* ── Pulse rings on socket ── */
+        .pulse-svg-ring {
+            animation: pulseSvg 2.4s ease-out infinite;
+            transform-origin: 60px 75px;   /* center of socket face */
+        }
+        .pulse-svg-ring:nth-child(2) { animation-delay: 0.8s; }
+        .pulse-svg-ring:nth-child(3) { animation-delay: 1.6s; }
+        @keyframes pulseSvg {
+            0%   { opacity: 0.6; transform: scale(0.85); }
+            100% { opacity: 0;   transform: scale(1.55); }
+        }
+
+        /* ── Snap ring drawn on socket when near ── */
+        #snapIndicator {
+            position: absolute;
+            top: 40px;
+            left: 50%;
+            transform: translateX(-50%);
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.2s;
+        }
+        #snapIndicator.visible { opacity: 1; }
+
+        /* ── Draggable plug SVG ── */
+        #plugSvg {
+            position: absolute;
+            cursor: grab;
+            touch-action: none;
+            z-index: 20;
+            filter: drop-shadow(0 0 8px rgba(0,200,255,0.5));
+            will-change: transform;
+        }
+        #plugSvg.dragging { cursor: grabbing; filter: drop-shadow(0 0 18px rgba(0,200,255,0.9)); }
+        #plugSvg.snapping { transition: left 0.3s cubic-bezier(.34,1.56,.64,1), top 0.3s cubic-bezier(.34,1.56,.64,1); }
+
+        /* ── Connecting wire (SVG drawn dynamically) ── */
+        #wireSvg {
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            pointer-events: none;
+            z-index: 5;
+            overflow: visible;
+        }
+
+        /* ── Electric burst on connect ── */
+        .burst-ring {
+            position: absolute;
+            border-radius: 50%;
+            pointer-events: none;
+            opacity: 0;
+        }
+        .burst-ring.fire {
+            animation: burstOut 0.55s ease-out forwards;
+        }
+        @keyframes burstOut {
+            0%   { transform: translate(-50%,-50%) scale(0); opacity: 1; }
+            100% { transform: translate(-50%,-50%) scale(3.5); opacity: 0; }
+        }
+
+        /* ── Hint arrow ── */
+        #plugHint {
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 5px;
+            color: rgba(255,255,255,0.35);
+            font-size: 0.72rem;
+            letter-spacing: 1.5px;
+            text-align: center;
+            pointer-events: none;
+            z-index: 5;
+            animation: hintBounce 2.2s ease-in-out infinite;
+        }
+        @keyframes hintBounce {
+            0%, 100% { transform: translateX(-50%) translateY(0); }
+            50%       { transform: translateX(-50%) translateY(-9px); }
+        }
+
+        /* ── Scanning overlay ── */
+        #stageScan {
+            display: none;
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(ellipse, rgba(0,255,100,0.09) 0%, transparent 70%);
+            border-radius: 16px;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            gap: 10px;
+            z-index: 25;
+        }
+        #stageScan.show { display: flex; }
+        #stageScan i { font-size: 2rem; color: #c8ff00; }
+        #stageScan p { color: #c8ff00; font-size: 0.82rem; letter-spacing: 2px; text-align: center; margin: 0; }
+
+        /* electric zap sparks */
+        .zap {
+            position: absolute;
+            width: 3px; height: 3px;
+            border-radius: 50%;
+            background: #c8ff00;
+            pointer-events: none;
+            animation: zapFly var(--d) ease-out infinite var(--dl);
+            --tx: 0px; --ty: 0px;
+            opacity: 0;
+        }
+        @keyframes zapFly {
+            0%   { transform: translate(0,0) scale(1); opacity: 1; }
+            100% { transform: translate(var(--tx), var(--ty)) scale(0); opacity: 0; }
+        }
+    </style>
 </head>
 <body>
     <button id="themeToggle" class="theme-toggle" onclick="toggleTheme()">
         <i class="fas fa-sun" id="themeIcon"></i>
     </button>
     <div class="container fade-in">
-        
+
         <div class="safety-banner">
             <i class="fas fa-exclamation-triangle"></i>
             <div>
@@ -20,95 +195,414 @@
             </div>
         </div>
 
-        <div class="glass-panel text-center">
-            <div class="header">
-                <h1>Smart Port Scanner</h1>
-                <p>Advanced footprinting, risk analysis, and remediation dashboard.</p>
-            </div>
+        <div class="glass-panel">
+            <div class="hero-split">
 
-            {% with messages = get_flashed_messages() %}
-              {% if messages %}
-                <div class="flash-messages">
-                {% for message in messages %}
-                  <div class="flash">{{ message }}</div>
-                {% endfor %}
-                </div>
-              {% endif %}
-            {% endwith %}
+                <!-- ── Left: Copy + Form ── -->
+                <div class="hero-left">
+                    <div class="header" style="text-align:left; padding:20px 0 30px 0;">
+                        <h1 style="font-size:3.5rem; text-align:left; margin-bottom:18px;">
+                            Know exactly where your<br>
+                            <span class="highlight-text">Vulnerabilities</span> expose you.
+                        </h1>
+                        <p style="font-size:1.1rem; max-width:580px; color:var(--text-secondary); margin-bottom:28px; line-height:1.6;">
+                            Smart Port Scanner shows you which open ports and services expose your network — not just standard discovery. Set up in 60 seconds.
+                        </p>
+                    </div>
 
-            <form method="POST" class="scan-form" id="mainScanForm">
-                <div class="input-group">
-                    <input type="text" name="target" placeholder="Enter IP Address (e.g., 127.0.0.1)" required>
+                    {% with messages = get_flashed_messages() %}
+                      {% if messages %}
+                        <div class="flash-messages">
+                        {% for message in messages %}
+                          <div class="flash">{{ message }}</div>
+                        {% endfor %}
+                        </div>
+                      {% endif %}
+                    {% endwith %}
+
+                    <form method="POST" class="scan-form" id="mainScanForm" style="align-items:flex-start; width:100%;">
+                        <div class="input-group">
+                            <input type="text" name="target" id="targetInput" value="{{ auto_ip }}" placeholder="Enter IP Address (e.g., 127.0.0.1)" required>
+                        </div>
+                        <div class="input-group">
+                            <select name="scan_type" class="scan-select">
+                                <option value="quick">⚡ Quick Scan (Top 1000 ports)</option>
+                                <option value="full">🔍 Full Scan (All 65535 ports + OS)</option>
+                                <option value="stealth">👻 Stealth Scan (SYN)</option>
+                                <option value="vuln">🛡️ Vulnerability Scan (Nmap Scripts)</option>
+                            </select>
+                        </div>
+                        <div style="display:flex; gap:15px; margin-top:10px;">
+                            <button type="submit" class="scan-btn" id="scanBtn" onclick="showLoading(event)">
+                                <i class="fas fa-search"></i> Initiate Scan
+                            </button>
+                            <button type="button" class="btn-action" style="padding:18px 30px; font-size:1.1rem; border-radius:12px; cursor:default;">
+                                See Live Demo
+                            </button>
+                        </div>
+                    </form>
+
+                    <div id="loadingIndicator" style="display:none; margin-top:30px; color:var(--color-accent); text-align:left;">
+                        <i class="fas fa-spinner fa-spin fa-3x" style="margin-bottom:20px;"></i>
+                        <h3 id="loadingPhaseText">Initializing Nmap Engine...</h3>
+                        <p style="margin-top:10px; color:var(--text-secondary);">This may take a few seconds to a few minutes depending on scan type.</p>
+                    </div>
                 </div>
-                <div class="input-group">
-                    <select name="scan_type" class="scan-select">
-                        <option value="quick">⚡ Quick Scan (Top 1000 ports)</option>
-                        <option value="full">🔍 Full Scan (All 65535 ports + OS)</option>
-                        <option value="stealth">👻 Stealth Scan (SYN)</option>
-                        <option value="vuln">🛡️ Vulnerability Scan (Nmap Scripts)</option>
-                    </select>
+
+                <!-- ── Right: Plug & Socket Stage ── -->
+                <div class="plug-stage" id="plugStage">
+
+                    <!-- Status labels -->
+                    <div id="plugStatus">Disconnected</div>
+                    <div id="plugSubStatus">Connect to Scan</div>
+
+                    <!--
+                        Socket SVG (wall outlet style, neon green outline)
+                        Viewbox: 120 × 180.  Center of socket face: (60, 90)
+                    -->
+                    <svg id="socketSvg" width="120" height="180" viewBox="0 0 120 180" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <!-- Pulse rings -->
+                        <circle class="pulse-svg-ring" cx="60" cy="90" r="54" stroke="#c8ff00" stroke-width="1" opacity="0"/>
+                        <circle class="pulse-svg-ring" cx="60" cy="90" r="54" stroke="#c8ff00" stroke-width="1" opacity="0"/>
+                        <circle class="pulse-svg-ring" cx="60" cy="90" r="54" stroke="#c8ff00" stroke-width="1" opacity="0"/>
+
+                        <!-- wall plate -->
+                        <rect x="8" y="30" width="104" height="110" rx="12" stroke="#c8ff00" stroke-width="2.2" fill="rgba(0,30,10,0.6)"/>
+                        <!-- inner face circle -->
+                        <circle cx="60" cy="85" r="42" stroke="#c8ff00" stroke-width="1.5" fill="rgba(0,20,8,0.7)" stroke-dasharray="4 2"/>
+                        <!-- left slot -->
+                        <rect x="36" y="68" width="12" height="26" rx="4" stroke="#c8ff00" stroke-width="1.8" fill="rgba(0,255,80,0.05)"/>
+                        <!-- right slot -->
+                        <rect x="72" y="68" width="12" height="26" rx="4" stroke="#c8ff00" stroke-width="1.8" fill="rgba(0,255,80,0.05)"/>
+                        <!-- center ground hole -->
+                        <circle cx="60" cy="105" r="7" stroke="#c8ff00" stroke-width="1.5" fill="rgba(0,255,80,0.05)"/>
+
+                        <!-- screw dots on plate corners -->
+                        <circle cx="20" cy="42" r="3" stroke="#c8ff00" stroke-width="1.2" fill="none"/>
+                        <circle cx="100" cy="42" r="3" stroke="#c8ff00" stroke-width="1.2" fill="none"/>
+                        <circle cx="20" cy="128" r="3" stroke="#c8ff00" stroke-width="1.2" fill="none"/>
+                        <circle cx="100" cy="128" r="3" stroke="#c8ff00" stroke-width="1.2" fill="none"/>
+
+                        <!-- mounting block -->
+                        <rect x="24" y="140" width="72" height="14" rx="4" stroke="#c8ff00" stroke-width="1.8" fill="rgba(0,30,10,0.6)"/>
+                        <!-- cable down from block -->
+                        <line x1="60" y1="154" x2="60" y2="178" stroke="#c8ff00" stroke-width="2.5" stroke-linecap="round"/>
+                        <!-- cable spread at bottom -->
+                        <path d="M60 178 Q40 178 38 175" stroke="#c8ff00" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+                        <path d="M60 178 Q80 178 82 175" stroke="#c8ff00" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+
+                        <!-- inner glow fill on slots when ready -->
+                        <rect id="slotGlowL" x="36" y="68" width="12" height="26" rx="4" fill="rgba(0,255,80,0)" style="transition:fill 0.5s"/>
+                        <rect id="slotGlowR" x="72" y="68" width="12" height="26" rx="4" fill="rgba(0,255,80,0)" style="transition:fill 0.5s"/>
+                        <circle id="groundGlow" cx="60" cy="105" r="7" fill="rgba(0,255,80,0)" style="transition:fill 0.5s"/>
+                    </svg>
+
+                    <!-- Snap indicator dashed circle (overlays socket) -->
+                    <svg id="snapIndicator" width="120" height="180" viewBox="0 0 120 180" fill="none">
+                        <circle cx="60" cy="85" r="50" stroke="#c8ff00" stroke-width="2" stroke-dasharray="6 4" opacity="0.9"/>
+                    </svg>
+
+                    <!-- Dynamic wire connecting socket to plug -->
+                    <svg id="wireSvg">
+                        <defs>
+                            <linearGradient id="wireGrad" x1="0" y1="0" x2="0" y2="1">
+                                <stop offset="0%" stop-color="#c8ff00" stop-opacity="0.9"/>
+                                <stop offset="100%" stop-color="#00c8ff" stop-opacity="0.6"/>
+                            </linearGradient>
+                        </defs>
+                        <path id="wirePath" d="" stroke="url(#wireGrad)" stroke-width="2.5" fill="none" stroke-dasharray="6 4" stroke-linecap="round"/>
+                    </svg>
+
+                    <!--
+                        Plug SVG (2-prong + ground, neon blue outline)
+                        Placed bottom-center of stage. 100×200 viewBox.
+                        The "tip" (prong ends) is at top of SVG at y≈0.
+                    -->
+                    <svg id="plugSvg" width="100" height="190" viewBox="0 0 100 190" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <!-- prongs -->
+                        <rect x="31" y="0"  width="14" height="36" rx="4" stroke="#00c8ff" stroke-width="2" fill="rgba(0,40,60,0.7)"/>
+                        <rect x="55" y="0"  width="14" height="36" rx="4" stroke="#00c8ff" stroke-width="2" fill="rgba(0,40,60,0.7)"/>
+                        <!-- body -->
+                        <rect x="14" y="36" width="72" height="70" rx="14" stroke="#00c8ff" stroke-width="2.2" fill="rgba(0,20,40,0.85)"/>
+                        <!-- bolt symbol inside body -->
+                        <path d="M54 54 L44 72 L52 72 L46 90 L62 68 L54 68 Z" stroke="#00c8ff" stroke-width="1.5" fill="rgba(0,200,255,0.15)" stroke-linejoin="round"/>
+                        <!-- brand label line -->
+                        <line x1="30" y1="100" x2="70" y2="100" stroke="#00c8ff" stroke-width="1" stroke-dasharray="3 3" opacity="0.5"/>
+                        <!-- plug cord attached at bottom of body -->
+                        <line x1="50" y1="106" x2="50" y2="136" stroke="#00c8ff" stroke-width="3" stroke-linecap="round"/>
+                        <!-- cord casing hex-nut shape -->
+                        <rect x="38" y="130" width="24" height="18" rx="6" stroke="#00c8ff" stroke-width="1.8" fill="rgba(0,20,40,0.8)"/>
+                        <!-- cable tail -->
+                        <line x1="50" y1="148" x2="50" y2="188" stroke="#00c8ff" stroke-width="3" stroke-linecap="round"/>
+                        <!-- subtle highlight on plug body -->
+                        <path d="M20 44 Q50 40 80 44" stroke="rgba(0,200,255,0.3)" stroke-width="1" fill="none"/>
+                    </svg>
+
+                    <!-- Bounce hint -->
+                    <div id="plugHint" style="bottom: 12px;">
+                        <i class="fas fa-chevron-up" style="color:#c8ff00; opacity:0.6;"></i>
+                        <span>Drag plug up to connect &amp; scan your IP</span>
+                    </div>
+
+                    <!-- Burst flash -->
+                    <div id="burstEl" class="burst-ring" style="width:160px; height:160px; background:radial-gradient(circle, rgba(200,255,0,0.7) 0%, transparent 70%);"></div>
+
+                    <!-- Scanning overlay -->
+                    <div id="stageScan">
+                        <i class="fas fa-spinner fa-spin"></i>
+                        <p id="scanIpText">Scanning {{ auto_ip }} …</p>
+                    </div>
                 </div>
-                <!-- Loading state indicator overlay via JS -->
-                <button type="submit" class="scan-btn" id="scanBtn" onclick="showLoading(event)">
-                    <i class="fas fa-search"></i> Initiate Scan
-                </button>
-            </form>
-            
-            <div id="loadingIndicator" style="display:none; margin-top: 30px; color: var(--color-accent);">
-                <i class="fas fa-spinner fa-spin fa-3x" style="margin-bottom: 20px;"></i>
-                <h3 id="loadingPhaseText">Initializing Nmap Engine...</h3>
-                <p style="margin-top: 10px; color: var(--text-secondary);">This may take anywhere from a few seconds to a few minutes depending on the scan type.</p>
-            </div>
+
+            </div><!-- end .hero-split -->
         </div>
     </div>
 
     <script>
-        function showLoading(e) {
-            const form = document.getElementById('mainScanForm');
-            if(form.reportValidity()) {
-                document.getElementById('scanBtn').style.display = 'none';
-                document.getElementById('loadingIndicator').style.display = 'block';
-                
-                // Simulate progressive phases for UX
-                const phases = [
-                    "Initializing Nmap Engine...",
-                    "Discovering target reachability...",
-                    "Scanning for open ports...",
-                    "Performing service version detection...",
-                    "Checking vulnerabilities matching services...",
-                    "Aggregating final risk data..."
-                ];
-                let i = 1;
-                const phaseText = document.getElementById('loadingPhaseText');
-                
-                setInterval(() => {
-                    if(i < phases.length) {
-                        phaseText.innerText = phases[i];
-                        i++;
-                    }
-                }, 4000); // Update roughly every 4 seconds
-            }
+    /* ─────────── CONFIG ─────────── */
+    const AUTO_IP    = "{{ auto_ip }}";
+    const SNAP_DIST  = 80;  // px from socket center to snap
+
+    /* ─────────── ELEMENTS ─────────── */
+    const stage     = document.getElementById('plugStage');
+    const plugSvg   = document.getElementById('plugSvg');
+    const socketSvg = document.getElementById('socketSvg');
+    const snapInd   = document.getElementById('snapIndicator');
+    const wirePath  = document.getElementById('wirePath');
+    const plugHint  = document.getElementById('plugHint');
+    const plugStatus = document.getElementById('plugStatus');
+    const plugSubStatus = document.getElementById('plugSubStatus');
+    const burstEl   = document.getElementById('burstEl');
+    const stageScan = document.getElementById('stageScan');
+    const slotGlowL = document.getElementById('slotGlowL');
+    const slotGlowR = document.getElementById('slotGlowR');
+    const groundGlow= document.getElementById('groundGlow');
+    const form      = document.getElementById('mainScanForm');
+    const targetInp = document.getElementById('targetInput');
+
+    /* ─────────── INITIAL POSITIONS ─────────── */
+    let plugW = 100, plugH = 190;
+    // plug positioned bottom-center
+    let plugLeft = (280 - plugW) / 2;
+    let plugTop  = 480 - plugH - 10;
+
+    function setPlugPos(l, t) {
+        plugSvg.style.left = l + 'px';
+        plugSvg.style.top  = t + 'px';
+        plugLeft = l; plugTop = t;
+    }
+    setPlugPos(plugLeft, plugTop);
+
+    // Socket center (relative to stage) — socket SVG top: 40px, socket face center at (60, 85) in viewBox
+    const SOCK_CX = 140 - 60 + 60;   // stage.left-relative: socketSvg starts at left=50%-60px → approx center
+    // We'll compute dynamically
+    function socketCenterInStage() {
+        const sr = socketSvg.getBoundingClientRect();
+        const stR = stage.getBoundingClientRect();
+        return {
+            x: sr.left - stR.left + sr.width * 0.5,
+            y: sr.top  - stR.top  + 85 * (sr.height / 180) // socket face center at y=85 in viewbox
+        };
+    }
+    // Plug prong tip center (top of plug SVG)
+    function plugTipInStage() {
+        const pr = plugSvg.getBoundingClientRect();
+        const stR = stage.getBoundingClientRect();
+        return {
+            x: pr.left - stR.left + pr.width * 0.5,
+            y: pr.top  - stR.top           // prongs at top=0 in viewbox
+        };
+    }
+
+    /* ─────────── WIRE ─────────── */
+    function drawWire() {
+        const sc = socketCenterInStage();
+        const pt = plugTipInStage();
+        // Bezier from socket bottom to plug top
+        const mx = (sc.x + pt.x) / 2;
+        const my = (sc.y + 30 + pt.y - 10) / 2;
+        wirePath.setAttribute('d', `M${sc.x} ${sc.y + 30} Q${sc.x} ${my + 40}, ${pt.x} ${pt.y}`);
+    }
+    drawWire();
+
+    /* ─────────── DRAG ─────────── */
+    let dragging = false, startMX, startMY, origPlugL, origPlugT;
+    let connected = false;
+
+    plugSvg.addEventListener('mousedown', dragStart);
+    plugSvg.addEventListener('touchstart', dragStart, { passive: false });
+
+    function dragStart(e) {
+        if (connected) return;
+        e.preventDefault();
+        dragging = true;
+        plugSvg.classList.add('dragging');
+        plugHint.style.display = 'none';
+
+        const cx = e.touches ? e.touches[0].clientX : e.clientX;
+        const cy = e.touches ? e.touches[0].clientY : e.clientY;
+        startMX = cx; startMY = cy;
+        origPlugL = plugLeft; origPlugT = plugTop;
+    }
+
+    window.addEventListener('mousemove', dragMove);
+    window.addEventListener('touchmove', dragMove, { passive: false });
+
+    function dragMove(e) {
+        if (!dragging) return;
+        e.preventDefault();
+        const cx = e.touches ? e.touches[0].clientX : e.clientX;
+        const cy = e.touches ? e.touches[0].clientY : e.clientY;
+        const nl = origPlugL + (cx - startMX);
+        const nt = origPlugT + (cy - startMY);
+        setPlugPos(nl, nt);
+        drawWire();
+
+        // Distance from prong tip to socket face center
+        const sc = socketCenterInStage();
+        const pt = plugTipInStage();
+        const dist = Math.hypot(pt.x - sc.x, pt.y - sc.y);
+
+        if (dist < SNAP_DIST) {
+            snapInd.classList.add('visible');
+            plugStatus.textContent = 'Almost there…';
+        } else {
+            snapInd.classList.remove('visible');
+            plugStatus.textContent = 'Dragging…';
         }
-        
-        function toggleTheme() {
-            const html = document.documentElement;
-            const icon = document.getElementById('themeIcon');
-            if (html.getAttribute('data-theme') === 'dark') {
-                html.setAttribute('data-theme', 'light');
-                icon.className = 'fas fa-moon';
-                localStorage.setItem('spsd_theme', 'light');
-            } else {
-                html.setAttribute('data-theme', 'dark');
-                icon.className = 'fas fa-sun';
-                localStorage.setItem('spsd_theme', 'dark');
-            }
+    }
+
+    window.addEventListener('mouseup', dragEnd);
+    window.addEventListener('touchend', dragEnd);
+
+    function dragEnd() {
+        if (!dragging) return;
+        dragging = false;
+        plugSvg.classList.remove('dragging');
+
+        const sc = socketCenterInStage();
+        const pt = plugTipInStage();
+        const dist = Math.hypot(pt.x - sc.x, pt.y - sc.y);
+
+        if (dist < SNAP_DIST) {
+            doConnect(sc);
+        } else {
+            // bounce back
+            plugSvg.classList.add('snapping');
+            setPlugPos((280 - plugW) / 2, 480 - plugH - 10);
+            drawWire();
+            setTimeout(() => plugSvg.classList.remove('snapping'), 350);
+            snapInd.classList.remove('visible');
+            plugStatus.textContent = 'Disconnected';
+            plugSubStatus.textContent = 'Connect to Scan';
+            plugHint.style.display = 'flex';
         }
-        
-        // Init theme on load
-        if(localStorage.getItem('spsd_theme') === 'light') {
-            document.documentElement.setAttribute('data-theme', 'light');
-            document.getElementById('themeIcon').className = 'fas fa-moon';
+    }
+
+    /* ─────────── CONNECT ─────────── */
+    function doConnect(sc) {
+        connected = true;
+        plugSvg.classList.add('snapping');
+        // Snap plug so prong tip aligns with socket center
+        const stR = stage.getBoundingClientRect();
+        const plugNewLeft = sc.x - plugW / 2;
+        const plugNewTop  = sc.y - 6; // prong tip at y=0 of svg, align to socket face
+        setPlugPos(plugNewLeft, plugNewTop);
+        drawWire();
+        snapInd.classList.remove('visible');
+
+        setTimeout(() => {
+            // Glow socket
+            socketSvg.classList.add('connected');
+            slotGlowL.setAttribute('fill', 'rgba(200,255,0,0.25)');
+            slotGlowR.setAttribute('fill', 'rgba(200,255,0,0.25)');
+            groundGlow.setAttribute('fill', 'rgba(200,255,0,0.25)');
+
+            // Burst
+            const sockDom = socketSvg.getBoundingClientRect();
+            const stDom   = stage.getBoundingClientRect();
+            burstEl.style.left = (sockDom.left - stDom.left + sockDom.width  / 2) + 'px';
+            burstEl.style.top  = (sockDom.top  - stDom.top  + sockDom.height * 0.47) + 'px';
+            burstEl.style.opacity = '1';
+            burstEl.classList.add('fire');
+
+            // Sparks
+            spawnZaps(sockDom.left - stDom.left + sockDom.width/2,
+                      sockDom.top  - stDom.top  + sockDom.height*0.47);
+
+            plugStatus.textContent = '⚡ Connected!';
+            plugStatus.style.color = '#c8ff00';
+            plugSubStatus.textContent = 'Initiating Scan…';
+            plugHint.style.display = 'none';
+
+            setTimeout(() => {
+                stageScan.classList.add('show');
+                document.getElementById('scanIpText').textContent = 'Scanning ' + targetInp.value + ' …';
+                setTimeout(() => {
+                    document.getElementById('scanBtn').click();
+                }, 900);
+            }, 500);
+        }, 310);
+    }
+
+    /* ─────────── ZAPS ─────────── */
+    function spawnZaps(cx, cy) {
+        for (let i = 0; i < 12; i++) {
+            const z = document.createElement('div');
+            z.className = 'zap';
+            const angle = Math.random() * 360;
+            const dist  = 30 + Math.random() * 50;
+            z.style.cssText = `
+                left: ${cx}px; top: ${cy}px;
+                --tx: ${Math.cos(angle * Math.PI/180) * dist}px;
+                --ty: ${Math.sin(angle * Math.PI/180) * dist}px;
+                --d:  ${0.4 + Math.random() * 0.4}s;
+                --dl: ${Math.random() * 0.2}s;
+            `;
+            stage.appendChild(z);
+            setTimeout(() => z.remove(), 900);
         }
+    }
+
+    /* ─────────── LOADING UX ─────────── */
+    function showLoading(e) {
+        if (!form.reportValidity()) return;
+        document.getElementById('scanBtn').style.display = 'none';
+        document.getElementById('loadingIndicator').style.display = 'block';
+        const phases = [
+            "Initializing Nmap Engine...",
+            "Discovering target reachability...",
+            "Scanning for open ports...",
+            "Performing service version detection...",
+            "Checking vulnerabilities matching services...",
+            "Aggregating final risk data..."
+        ];
+        let i = 1;
+        const pt = document.getElementById('loadingPhaseText');
+        setInterval(() => { if (i < phases.length) { pt.innerText = phases[i]; i++; } }, 4000);
+    }
+
+    /* ─────────── THEME ─────────── */
+    function toggleTheme() {
+        const html = document.documentElement;
+        const icon = document.getElementById('themeIcon');
+        if (html.getAttribute('data-theme') === 'dark') {
+            html.setAttribute('data-theme', 'light');
+            icon.className = 'fas fa-moon';
+            localStorage.setItem('spsd_theme', 'light');
+        } else {
+            html.setAttribute('data-theme', 'dark');
+            icon.className = 'fas fa-sun';
+            localStorage.setItem('spsd_theme', 'dark');
+        }
+    }
+    if (localStorage.getItem('spsd_theme') === 'light') {
+        document.documentElement.setAttribute('data-theme','light');
+        document.getElementById('themeIcon').className = 'fas fa-moon';
+    }
+
+    // Recalculate wire on resize
+    window.addEventListener('resize', drawWire);
     </script>
 </body>
 </html>
