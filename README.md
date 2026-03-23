@@ -1,4 +1,4 @@
-# Q-Guardian — Smart Port Scanner Dashboard
+# Port Scanner 
 
 > **⚠️ For educational and authorized use only. Never scan systems you don't own.**
 
@@ -40,8 +40,8 @@ A Flask-powered network security tool that scans target IPs for open ports, iden
 
 ```bash
 # 1. Clone the repository
-git clone https://github.com/yourusername/q-guardian.git
-cd q-guardian
+git clone https://github.com/byteninja01/port-scanner.git
+cd port-scanner
 
 # 2. Create a virtual environment
 python -m venv venv
