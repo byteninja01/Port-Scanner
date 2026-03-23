@@ -1,0 +1,5 @@
+flask
+psutil
+python-nmap
+python-dotenv
+reportlab

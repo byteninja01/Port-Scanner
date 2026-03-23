@@ -19,9 +19,14 @@
                 <a href="{{ url_for('index') }}" class="btn-secondary btn-sm">
                     <i class="fas fa-arrow-left"></i> New Scan
                 </a>
-                <a href="{{ url_for('export_report') }}" class="btn-action btn-sm">
-                    <i class="fas fa-file-export"></i> Export JSON
-                </a>
+                <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                    <a href="{{ url_for('export_pdf') }}" class="btn-action btn-sm" title="Download professional PDF report">
+                        <i class="fas fa-file-pdf"></i> Export PDF
+                    </a>
+                    <a href="{{ url_for('export_report') }}" class="btn-secondary btn-sm" title="Download raw JSON data">
+                        <i class="fas fa-file-code"></i> Export JSON
+                    </a>
+                </div>
             </div>
 
             <div class="results-header" style="margin-top: 20px;">
@@ -97,14 +102,24 @@
                     </div>
                 </div>
                 
-                <!-- OS Detection (if full scan) -->
                 {% if risk_analysis.os_matches %}
                 <div class="stat-card">
                     <div class="stat-title"><i class="fas fa-desktop"></i> OS Detected</div>
                     <div class="os-match-list">
                         {% for os in risk_analysis.os_matches[:2] %}
                             <div class="os-item">
-                                <i class="fab fa-windows" style="color:var(--color-accent)"></i> 
+                                {% set osname = os.name|lower %}
+                                {% if 'windows' in osname %}
+                                    <i class="fab fa-windows" style="color:var(--color-accent)"></i>
+                                {% elif 'linux' in osname or 'ubuntu' in osname or 'debian' in osname or 'centos' in osname %}
+                                    <i class="fab fa-linux" style="color:var(--color-accent)"></i>
+                                {% elif 'mac' in osname or 'darwin' in osname or 'apple' in osname %}
+                                    <i class="fab fa-apple" style="color:var(--color-accent)"></i>
+                                {% elif 'android' in osname %}
+                                    <i class="fab fa-android" style="color:var(--color-accent)"></i>
+                                {% else %}
+                                    <i class="fas fa-server" style="color:var(--color-accent)"></i>
+                                {% endif %}
                                 <span>{{ os.name }} ({{ os.accuracy }}% match)</span>
                             </div>
                         {% endfor %}
@@ -112,6 +127,23 @@
                 </div>
                 {% endif %}
             </div>
+
+            <!-- Scan Timeline -->
+            {% if timeline and timeline|length > 1 %}
+            <div class="fade-in delay-2" style="margin-top: 28px;">
+                <h3 class="section-title" style="margin-bottom: 14px;">
+                    <i class="fas fa-stopwatch text-accent"></i> Scan Timeline
+                </h3>
+                <div style="display: flex; flex-wrap: wrap; gap: 12px;">
+                    {% for phase in timeline %}
+                    <div style="background: rgba(0,0,0,0.25); border: 1px solid rgba(255,255,255,0.08); border-radius: 10px; padding: 12px 18px; min-width: 160px; flex: 1;">
+                        <div style="font-size:0.75rem; color:var(--text-secondary); letter-spacing:1px; text-transform:uppercase; margin-bottom:5px;">{{ phase.phase }}</div>
+                        <div style="font-size:1.2rem; font-weight:700; color:var(--color-accent);">{{ phase.duration }}s</div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
 
             <!-- AI Insight / Attack Simulation -->
             {% if risk_analysis.attack_simulations %}

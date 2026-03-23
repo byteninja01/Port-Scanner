@@ -1,17 +1,22 @@
 {
+  "20": {
+    "service": "FTP-DATA",
+    "description": "FTP Data Transfer Channel",
+    "risk": "High"
+  },
   "21": {
     "service": "FTP",
-    "description": "File Transfer Protocol",
+    "description": "File Transfer Protocol (cleartext credentials)",
     "risk": "High"
   },
   "22": {
     "service": "SSH",
-    "description": "Secure Shell",
+    "description": "Secure Shell — encrypted remote access",
     "risk": "Medium"
   },
   "23": {
     "service": "Telnet",
-    "description": "Telnet Remote Login",
+    "description": "Telnet Remote Login — cleartext protocol",
     "risk": "Critical"
   },
   "25": {
@@ -19,34 +24,89 @@
     "description": "Simple Mail Transfer Protocol",
     "risk": "Medium"
   },
+  "37": {
+    "service": "TIME",
+    "description": "Time Protocol — legacy time sync",
+    "risk": "Low"
+  },
   "53": {
     "service": "DNS",
     "description": "Domain Name System",
     "risk": "Low"
   },
+  "67": {
+    "service": "DHCP",
+    "description": "Dynamic Host Configuration (server)",
+    "risk": "Low"
+  },
+  "68": {
+    "service": "DHCP",
+    "description": "Dynamic Host Configuration (client)",
+    "risk": "Low"
+  },
+  "69": {
+    "service": "TFTP",
+    "description": "Trivial File Transfer — no authentication",
+    "risk": "High"
+  },
+  "79": {
+    "service": "Finger",
+    "description": "Finger Protocol — user info lookup (legacy)",
+    "risk": "Medium"
+  },
   "80": {
     "service": "HTTP",
-    "description": "Hypertext Transfer Protocol",
+    "description": "Hypertext Transfer Protocol — unencrypted web",
     "risk": "Medium"
+  },
+  "88": {
+    "service": "Kerberos",
+    "description": "Kerberos Authentication Service",
+    "risk": "Medium"
+  },
+  "102": {
+    "service": "S7comm",
+    "description": "Siemens S7 PLC — ICS/SCADA protocol",
+    "risk": "Critical"
   },
   "110": {
     "service": "POP3",
-    "description": "Post Office Protocol v3",
+    "description": "Post Office Protocol v3 — email retrieval",
     "risk": "Medium"
   },
   "111": {
     "service": "RPCBind",
-    "description": "RPC Bind",
+    "description": "RPC portmapper — exposes RPC services",
     "risk": "High"
+  },
+  "119": {
+    "service": "NNTP",
+    "description": "Network News Transfer Protocol",
+    "risk": "Low"
+  },
+  "123": {
+    "service": "NTP",
+    "description": "Network Time Protocol — can be abused for amplification DDoS",
+    "risk": "Low"
   },
   "135": {
     "service": "RPC",
-    "description": "Remote Procedure Call",
+    "description": "Microsoft Remote Procedure Call",
+    "risk": "Medium"
+  },
+  "137": {
+    "service": "NetBIOS-NS",
+    "description": "NetBIOS Name Service",
+    "risk": "Medium"
+  },
+  "138": {
+    "service": "NetBIOS-DGM",
+    "description": "NetBIOS Datagram Service",
     "risk": "Medium"
   },
   "139": {
     "service": "NetBIOS",
-    "description": "NetBIOS Session Service",
+    "description": "NetBIOS Session Service — Windows file/print sharing",
     "risk": "High"
   },
   "143": {
@@ -54,20 +114,170 @@
     "description": "Internet Message Access Protocol",
     "risk": "Medium"
   },
+  "161": {
+    "service": "SNMP",
+    "description": "Simple Network Management Protocol — can expose device config",
+    "risk": "High"
+  },
+  "162": {
+    "service": "SNMP-Trap",
+    "description": "SNMP Trap receiver",
+    "risk": "Medium"
+  },
+  "177": {
+    "service": "XDMCP",
+    "description": "X Display Manager Control — remote desktop (cleartext)",
+    "risk": "High"
+  },
+  "194": {
+    "service": "IRC",
+    "description": "Internet Relay Chat — historically used by botnets",
+    "risk": "Medium"
+  },
+  "389": {
+    "service": "LDAP",
+    "description": "Lightweight Directory Access Protocol",
+    "risk": "Medium"
+  },
   "443": {
     "service": "HTTPS",
-    "description": "HTTP Secure",
+    "description": "HTTP Secure — encrypted web traffic",
     "risk": "Low"
   },
   "445": {
     "service": "SMB",
-    "description": "Windows File Sharing",
+    "description": "Windows File Sharing — major ransomware target (EternalBlue)",
     "risk": "High"
+  },
+  "465": {
+    "service": "SMTPS",
+    "description": "SMTP over SSL",
+    "risk": "Low"
+  },
+  "500": {
+    "service": "IKE",
+    "description": "IPsec Internet Key Exchange — VPN",
+    "risk": "Low"
+  },
+  "502": {
+    "service": "Modbus",
+    "description": "Modbus — ICS/SCADA industrial protocol",
+    "risk": "Critical"
+  },
+  "514": {
+    "service": "Syslog",
+    "description": "Syslog — if exposed publicly leaks system logs",
+    "risk": "Medium"
+  },
+  "515": {
+    "service": "LPD",
+    "description": "Line Printer Daemon",
+    "risk": "Low"
+  },
+  "520": {
+    "service": "RIP",
+    "description": "Routing Information Protocol",
+    "risk": "Medium"
+  },
+  "554": {
+    "service": "RTSP",
+    "description": "Real Time Streaming Protocol — cameras/media servers",
+    "risk": "Medium"
+  },
+  "587": {
+    "service": "SMTP-Submission",
+    "description": "Email Submission Port (SMTP with STARTTLS)",
+    "risk": "Low"
+  },
+  "631": {
+    "service": "IPP",
+    "description": "Internet Printing Protocol",
+    "risk": "Low"
+  },
+  "636": {
+    "service": "LDAPS",
+    "description": "LDAP over SSL/TLS",
+    "risk": "Low"
+  },
+  "873": {
+    "service": "Rsync",
+    "description": "Rsync file sync daemon — can expose filesystem",
+    "risk": "High"
+  },
+  "902": {
+    "service": "VMware",
+    "description": "VMware ESXi management interface",
+    "risk": "High"
+  },
+  "993": {
+    "service": "IMAPS",
+    "description": "IMAP over SSL/TLS",
+    "risk": "Low"
+  },
+  "995": {
+    "service": "POP3S",
+    "description": "POP3 over SSL/TLS",
+    "risk": "Low"
+  },
+  "1080": {
+    "service": "SOCKS",
+    "description": "SOCKS proxy — commonly used by malware and anonymizers",
+    "risk": "High"
+  },
+  "1194": {
+    "service": "OpenVPN",
+    "description": "OpenVPN default port",
+    "risk": "Low"
   },
   "1433": {
     "service": "MSSQL",
     "description": "Microsoft SQL Server",
     "risk": "High"
+  },
+  "1521": {
+    "service": "Oracle-DB",
+    "description": "Oracle Database listener",
+    "risk": "High"
+  },
+  "1723": {
+    "service": "PPTP",
+    "description": "Point-to-Point Tunneling Protocol (VPN — broken crypto)",
+    "risk": "High"
+  },
+  "2049": {
+    "service": "NFS",
+    "description": "Network File System — can expose filesystem if misconfigured",
+    "risk": "High"
+  },
+  "2181": {
+    "service": "ZooKeeper",
+    "description": "Apache ZooKeeper — no auth by default",
+    "risk": "High"
+  },
+  "2375": {
+    "service": "Docker",
+    "description": "Docker daemon API (unencrypted) — critical if public",
+    "risk": "Critical"
+  },
+  "2376": {
+    "service": "Docker-TLS",
+    "description": "Docker daemon API (TLS)",
+    "risk": "Medium"
+  },
+  "2483": {
+    "service": "Oracle-DB-TLS",
+    "description": "Oracle DB with TLS listener",
+    "risk": "Medium"
+  },
+  "3000": {
+    "service": "HTTP-Dev",
+    "description": "Common dev server port (Node/React etc.) — should not be public",
+    "risk": "Medium"
+  },
+  "3128": {
+    "service": "Squid-Proxy",
+    "description": "Squid proxy server",
+    "risk": "Medium"
   },
   "3306": {
     "service": "MySQL",
@@ -76,32 +286,132 @@
   },
   "3389": {
     "service": "RDP",
-    "description": "Remote Desktop Protocol",
+    "description": "Remote Desktop Protocol — major ransomware / brute-force target",
     "risk": "High"
+  },
+  "4369": {
+    "service": "RabbitMQ-Epmd",
+    "description": "Erlang Port Mapper (RabbitMQ) — can leak node info",
+    "risk": "Medium"
+  },
+  "4444": {
+    "service": "Metasploit",
+    "description": "Common Metasploit / reverse shell listener port",
+    "risk": "Critical"
+  },
+  "4848": {
+    "service": "Glassfish",
+    "description": "GlassFish Admin Console",
+    "risk": "High"
+  },
+  "5000": {
+    "service": "Flask/UPnP",
+    "description": "Common Flask dev port / UPnP — should not be public",
+    "risk": "Medium"
   },
   "5432": {
     "service": "PostgreSQL",
     "description": "PostgreSQL Database",
     "risk": "Medium"
   },
+  "5601": {
+    "service": "Kibana",
+    "description": "Kibana dashboard — can expose indexed data",
+    "risk": "High"
+  },
+  "5672": {
+    "service": "AMQP",
+    "description": "RabbitMQ / AMQP messaging",
+    "risk": "Medium"
+  },
   "5900": {
     "service": "VNC",
-    "description": "Virtual Network Computing",
+    "description": "Virtual Network Computing — remote desktop",
+    "risk": "High"
+  },
+  "5984": {
+    "service": "CouchDB",
+    "description": "CouchDB HTTP API — has had unauthenticated admin exploits",
     "risk": "High"
   },
   "6379": {
     "service": "Redis",
-    "description": "Redis Key-Value Store",
-    "risk": "Medium"
+    "description": "Redis Key-Value Store — no auth by default in older versions",
+    "risk": "Critical"
+  },
+  "6443": {
+    "service": "Kubernetes-API",
+    "description": "Kubernetes API server — full cluster control if exposed",
+    "risk": "Critical"
+  },
+  "7001": {
+    "service": "WebLogic",
+    "description": "Oracle WebLogic Admin — multiple RCE CVEs",
+    "risk": "Critical"
   },
   "8080": {
     "service": "HTTP-Proxy",
-    "description": "HTTP Alternate",
+    "description": "HTTP Alternate / common app server port",
     "risk": "Medium"
+  },
+  "8443": {
+    "service": "HTTPS-Alt",
+    "description": "HTTPS Alternate",
+    "risk": "Low"
+  },
+  "8888": {
+    "service": "HTTP-Alt/Jupyter",
+    "description": "Jupyter Notebook default — arbitrary code execution if exposed",
+    "risk": "Critical"
+  },
+  "9000": {
+    "service": "PHP-FPM/SonarQube",
+    "description": "PHP-FPM / SonarQube — can be exploited if misconfigured",
+    "risk": "High"
+  },
+  "9090": {
+    "service": "Prometheus",
+    "description": "Prometheus metrics — exposes internal system metrics",
+    "risk": "Medium"
+  },
+  "9200": {
+    "service": "Elasticsearch",
+    "description": "Elasticsearch HTTP API — no auth by default, major data breach risk",
+    "risk": "Critical"
+  },
+  "9300": {
+    "service": "Elasticsearch-Cluster",
+    "description": "Elasticsearch node communication",
+    "risk": "High"
+  },
+  "10250": {
+    "service": "Kubelet",
+    "description": "Kubernetes Kubelet API — node-level container control",
+    "risk": "Critical"
+  },
+  "11211": {
+    "service": "Memcached",
+    "description": "Memcached — no auth, used in DDoS amplification",
+    "risk": "Critical"
   },
   "27017": {
     "service": "MongoDB",
-    "description": "MongoDB Database",
+    "description": "MongoDB Database — no auth by default in older versions",
+    "risk": "High"
+  },
+  "27018": {
+    "service": "MongoDB-Shard",
+    "description": "MongoDB Shard server",
+    "risk": "High"
+  },
+  "28017": {
+    "service": "MongoDB-HTTP",
+    "description": "MongoDB legacy HTTP API",
+    "risk": "High"
+  },
+  "50000": {
+    "service": "SAP",
+    "description": "SAP application server — enterprise ERP",
     "risk": "High"
   }
 }

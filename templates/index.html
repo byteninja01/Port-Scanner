@@ -232,12 +232,12 @@
                                 <option value="vuln">🛡️ Vulnerability Scan (Nmap Scripts)</option>
                             </select>
                         </div>
-                        <div style="display:flex; gap:15px; margin-top:10px;">
+                        <div style="display:flex; gap:15px; margin-top:10px; flex-wrap:wrap;">
                             <button type="submit" class="scan-btn" id="scanBtn" onclick="showLoading(event)">
                                 <i class="fas fa-search"></i> Initiate Scan
                             </button>
-                            <button type="button" class="btn-action" style="padding:18px 30px; font-size:1.1rem; border-radius:12px; cursor:default;">
-                                See Live Demo
+                            <button type="button" class="btn-action" style="padding:18px 30px; font-size:1.1rem; border-radius:12px;" onclick="prefillDemo()">
+                                <i class="fas fa-flask"></i> Try Demo Target
                             </button>
                         </div>
                     </form>
@@ -599,6 +599,16 @@
     if (localStorage.getItem('spsd_theme') === 'light') {
         document.documentElement.setAttribute('data-theme','light');
         document.getElementById('themeIcon').className = 'fas fa-moon';
+    }
+
+    /* ─────────── DEMO PRE-FILL ─────────── */
+    function prefillDemo() {
+        targetInp.value = 'scanme.nmap.org';
+        document.querySelector('.scan-select').value = 'quick';
+        targetInp.focus();
+        targetInp.style.transition = 'box-shadow 0.3s';
+        targetInp.style.boxShadow = '0 0 0 3px rgba(200,255,0,0.4)';
+        setTimeout(() => targetInp.style.boxShadow = '', 1200);
     }
 
     // Recalculate wire on resize

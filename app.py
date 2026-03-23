@@ -1,21 +1,48 @@
 from flask import Flask, render_template, request, redirect, url_for, flash, jsonify
 import os
+import re
 import time
 import json
 import psutil
 from datetime import datetime
+from dotenv import load_dotenv
+
+load_dotenv(dotenv_path=os.path.join(os.path.dirname(__file__), '..', '.env'))
 
 from scanner import PortScanner
 from parser import parse_scan_data
 from risk_engine import analyze_risk
 from recommendation import generate_recommendations
+from pdf_exporter import generate_pdf
 
 app = Flask(__name__)
-app.secret_key = 'super_secret_spsd_key'
+app.secret_key = os.environ.get('SECRET_KEY', 'dev-fallback-key-change-in-production')
 
 # Simple caching for export
 DATA_DIR = os.path.join(os.path.dirname(__file__), 'data')
 LATEST_SCAN_FILE = os.path.join(DATA_DIR, 'latest_scan.json')
+
+# Regex: valid IPv4 or a basic hostname/domain
+_VALID_TARGET_RE = re.compile(
+    r'^('
+    r'(\d{1,3}\.){3}\d{1,3}'           # IPv4
+    r'|'
+    r'([a-zA-Z0-9-]+\.)+[a-zA-Z]{2,}'   # hostname/domain
+    r'|localhost'
+    r')$'
+)
+
+def is_valid_target(target):
+    """Returns True if target looks like a valid IP or hostname."""
+    if not target or len(target) > 253:
+        return False
+    if _VALID_TARGET_RE.match(target):
+        # Extra IPv4 sanity: each octet 0-255
+        parts = target.split('.')
+        if len(parts) == 4 and all(p.isdigit() for p in parts):
+            return all(0 <= int(p) <= 255 for p in parts)
+        return True
+    return False
 
 @app.route('/', methods=['GET', 'POST'])
 def index():
@@ -24,8 +51,16 @@ def index():
         scan_type = request.form.get('scan_type', 'quick')
         
         if not target:
-            flash("Please enter a valid IP address or domain.")
+            flash("Please enter an IP address or domain.")
             return redirect(url_for('index'))
+
+        if not is_valid_target(target):
+            flash(f"'{target}' is not a valid IP address or hostname. Please check your input.")
+            return redirect(url_for('index'))
+
+        # Warn if stealth scan chosen (requires admin/root)
+        if scan_type == 'stealth':
+            flash("ℹ️ Stealth (SYN) scan requires administrator/root privileges. If the scan fails, try running as admin.")
             
         # Initialize Scanner
         scanner = PortScanner()
@@ -81,6 +116,28 @@ def export_report():
         return jsonify(data), 200, {'Content-Disposition': 'attachment;filename=spsd_report.json'}
     else:
         flash("No scan data available to export.")
+        return redirect(url_for('index'))
+
+@app.route('/export/pdf')
+def export_pdf():
+    """Generate and stream a PDF report of the latest scan."""
+    if not os.path.exists(LATEST_SCAN_FILE):
+        flash("No scan data available. Please run a scan first.")
+        return redirect(url_for('index'))
+    try:
+        with open(LATEST_SCAN_FILE, 'r') as f:
+            context = json.load(f)
+        pdf_bytes = generate_pdf(context)
+        target = context.get('target', 'scan').replace('.', '_').replace(':', '_')
+        filename = f'qguardian_{target}_{datetime.now().strftime("%Y%m%d_%H%M")}.pdf'
+        from flask import Response
+        return Response(
+            pdf_bytes,
+            mimetype='application/pdf',
+            headers={'Content-Disposition': f'attachment;filename={filename}'}
+        )
+    except Exception as e:
+        flash(f"PDF generation failed: {e}")
         return redirect(url_for('index'))
 
 @app.route('/api/local_ports')
