@@ -37,6 +37,54 @@
       "attack_type": "Credential Theft / Execution"
     }
   ],
+  "25": [
+    {
+      "name": "Open Mail Relay",
+      "cve": "N/A",
+      "severity": "High",
+      "cvss": 7.2,
+      "exploit_available": true,
+      "attack_type": "Spam / Phishing Pivoting"
+    }
+  ],
+  "53": [
+    {
+      "name": "DNS Zone Transfer (AXFR)",
+      "cve": "N/A",
+      "severity": "Medium",
+      "cvss": 5.0,
+      "exploit_available": true,
+      "attack_type": "Information Disclosure"
+    },
+    {
+      "name": "DNS Amplification DDoS",
+      "cve": "N/A",
+      "severity": "Medium",
+      "cvss": 5.8,
+      "exploit_available": true,
+      "attack_type": "DDoS Amplification"
+    }
+  ],
+  "80": [
+    {
+      "name": "Unencrypted HTTP Traffic",
+      "cve": "N/A",
+      "severity": "Low",
+      "cvss": 4.3,
+      "exploit_available": false,
+      "attack_type": "Man-in-the-Middle"
+    }
+  ],
+  "110": [
+    {
+      "name": "Cleartext POP3 Credentials",
+      "cve": "N/A",
+      "severity": "Medium",
+      "cvss": 5.3,
+      "exploit_available": true,
+      "attack_type": "Credential Theft"
+    }
+  ],
   "135": [
     {
       "name": "MSRPC DCOM Vulnerabilities",
@@ -45,6 +93,54 @@
       "cvss": 8.5,
       "exploit_available": true,
       "attack_type": "RCE"
+    }
+  ],
+  "143": [
+    {
+      "name": "Cleartext IMAP Credentials",
+      "cve": "N/A",
+      "severity": "Medium",
+      "cvss": 5.3,
+      "exploit_available": true,
+      "attack_type": "Credential Theft"
+    }
+  ],
+  "161": [
+    {
+      "name": "SNMP Community String Bruteforce",
+      "cve": "N/A",
+      "severity": "High",
+      "cvss": 7.5,
+      "exploit_available": true,
+      "attack_type": "Information Disclosure / Config Dump"
+    },
+    {
+      "name": "SNMPv1/v2 Weak Authentication",
+      "cve": "N/A",
+      "severity": "High",
+      "cvss": 7.5,
+      "exploit_available": true,
+      "attack_type": "Credential Theft"
+    }
+  ],
+  "389": [
+    {
+      "name": "LDAP Anonymous Bind",
+      "cve": "N/A",
+      "severity": "Medium",
+      "cvss": 5.3,
+      "exploit_available": true,
+      "attack_type": "Information Disclosure"
+    }
+  ],
+  "443": [
+    {
+      "name": "SSL/TLS Weak Ciphers (SSLv3/TLS 1.0)",
+      "cve": "CVE-2014-3566",
+      "severity": "Medium",
+      "cvss": 5.4,
+      "exploit_available": true,
+      "attack_type": "POODLE / Downgrade Attack"
     }
   ],
   "445": [
@@ -75,6 +171,16 @@
       "attack_type": "Authentication Bypass / RCE"
     }
   ],
+  "2375": [
+    {
+      "name": "Unauthenticated Docker API",
+      "cve": "CVE-2019-5736",
+      "severity": "Critical",
+      "cvss": 9.8,
+      "exploit_available": true,
+      "attack_type": "Container Escape / Full Host RCE"
+    }
+  ],
   "3306": [
     {
       "name": "Exposed Database Service",
@@ -101,6 +207,76 @@
       "cvss": 7.5,
       "exploit_available": true,
       "attack_type": "MitM / Credential Theft"
+    }
+  ],
+  "5432": [
+    {
+      "name": "Exposed PostgreSQL Service",
+      "cve": "N/A",
+      "severity": "High",
+      "cvss": 7.5,
+      "exploit_available": true,
+      "attack_type": "Data Breach / Brute Force"
+    }
+  ],
+  "5900": [
+    {
+      "name": "VNC No Authentication or Weak Password",
+      "cve": "N/A",
+      "severity": "Critical",
+      "cvss": 9.8,
+      "exploit_available": true,
+      "attack_type": "Remote Desktop Takeover"
+    }
+  ],
+  "6379": [
+    {
+      "name": "Unauthenticated Redis Access",
+      "cve": "CVE-2022-0543",
+      "severity": "Critical",
+      "cvss": 10.0,
+      "exploit_available": true,
+      "attack_type": "RCE / Data Theft"
+    }
+  ],
+  "8888": [
+    {
+      "name": "Exposed Jupyter Notebook",
+      "cve": "N/A",
+      "severity": "Critical",
+      "cvss": 9.8,
+      "exploit_available": true,
+      "attack_type": "Arbitrary Code Execution"
+    }
+  ],
+  "9200": [
+    {
+      "name": "Unauthenticated Elasticsearch Access",
+      "cve": "CVE-2014-3120",
+      "severity": "Critical",
+      "cvss": 9.8,
+      "exploit_available": true,
+      "attack_type": "Data Breach / RCE via Groovy Script"
+    }
+  ],
+  "11211": [
+    {
+      "name": "Unauthenticated Memcached Access",
+      "cve": "N/A",
+      "severity": "Critical",
+      "cvss": 9.8,
+      "exploit_available": true,
+      "attack_type": "Data Theft / DDoS Amplification"
+    }
+  ],
+  "27017": [
+    {
+      "name": "Unauthenticated MongoDB Access",
+      "cve": "N/A",
+      "severity": "Critical",
+      "cvss": 9.8,
+      "exploit_available": true,
+      "attack_type": "Full Database Dump"
     }
   ]
 }

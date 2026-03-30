@@ -3,12 +3,17 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Scan Results - SPSD</title>
+    <title>Scan Results — Q-Guardian</title>
+    <meta name="description" content="Q-Guardian scan results: detailed port risk analysis, CVE breakdown, and remediation recommendations.">
+    <meta name="robots" content="noindex">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🛡️</text></svg>">
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- FIX: Load shared JS (handles theme + common helpers) -->
+    <script src="{{ url_for('static', filename='js/main.js') }}" defer></script>
 </head>
 <body>
-    <button id="themeToggle" class="theme-toggle" onclick="toggleTheme()">
+    <button id="themeToggle" class="theme-toggle" onclick="toggleTheme()" aria-label="Toggle colour theme">
         <i class="fas fa-sun" id="themeIcon"></i>
     </button>
     <div class="container">
@@ -20,10 +25,11 @@
                     <i class="fas fa-arrow-left"></i> New Scan
                 </a>
                 <div style="display:flex; gap:10px; flex-wrap:wrap;">
-                    <a href="{{ url_for('export_pdf') }}" class="btn-action btn-sm" title="Download professional PDF report">
+                    <!-- FIX: Export URLs now include task_id so each scan exports its own data -->
+                    <a href="{{ url_for('export_pdf', task_id=task_id) }}" class="btn-action btn-sm" title="Download professional PDF report">
                         <i class="fas fa-file-pdf"></i> Export PDF
                     </a>
-                    <a href="{{ url_for('export_report') }}" class="btn-secondary btn-sm" title="Download raw JSON data">
+                    <a href="{{ url_for('export_report', task_id=task_id) }}" class="btn-secondary btn-sm" title="Download raw JSON data">
                         <i class="fas fa-file-code"></i> Export JSON
                     </a>
                 </div>
@@ -347,35 +353,13 @@
     </div>
 
     <script>
+        // FIX: Theme init handled by shared main.js (no duplicated code here).
+
         function toggleDetails(id) {
             const el = document.getElementById(id);
-            if(el.style.display === 'block') {
-                el.style.display = 'none';
-            } else {
-                el.style.display = 'block';
-            }
+            el.style.display = (el.style.display === 'block') ? 'none' : 'block';
         }
-        
-        function toggleTheme() {
-            const html = document.documentElement;
-            const icon = document.getElementById('themeIcon');
-            if (html.getAttribute('data-theme') === 'dark') {
-                html.setAttribute('data-theme', 'light');
-                icon.className = 'fas fa-moon';
-                localStorage.setItem('spsd_theme', 'light');
-            } else {
-                html.setAttribute('data-theme', 'dark');
-                icon.className = 'fas fa-sun';
-                localStorage.setItem('spsd_theme', 'dark');
-            }
-        }
-        
-        // Init theme on load
-        if(localStorage.getItem('spsd_theme') === 'light') {
-            document.documentElement.setAttribute('data-theme', 'light');
-            document.getElementById('themeIcon').className = 'fas fa-moon';
-        }
-        
+
         let issueData = null;
         
         // Fetch JSON early

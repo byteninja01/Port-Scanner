@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Scanning… — Q-Guardian</title>
+    <meta name="description" content="Q-Guardian is actively scanning your target. Please wait for the results.">
+    <meta name="robots" content="noindex">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🛡️</text></svg>">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Shared theme JS (#1 FIX: was duplicated inline) -->
+    <script src="{{ url_for('static', filename='js/main.js') }}" defer></script>
+    <style>
+        .scanning-wrapper {
+            min-height: 90vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .scanning-card {
+            text-align: center;
+            padding: 60px 50px;
+            max-width: 520px;
+            width: 100%;
+        }
+        .spinner-ring {
+            width: 90px;
+            height: 90px;
+            border: 4px solid rgba(200, 255, 0, 0.15);
+            border-top-color: var(--color-accent);
+            border-radius: 50%;
+            animation: spin 0.9s linear infinite;
+            margin: 0 auto 30px;
+        }
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        .scan-title {
+            font-size: 1.8rem;
+            font-weight: 800;
+            color: var(--text-primary);
+            margin-bottom: 10px;
+        }
+        .scan-subtitle {
+            color: var(--text-secondary);
+            font-size: 1rem;
+            margin-bottom: 40px;
+            line-height: 1.6;
+        }
+        .phase-log {
+            text-align: left;
+            background: rgba(0,0,0,0.25);
+            border: 1px solid var(--panel-border);
+            border-radius: 10px;
+            padding: 20px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.82rem;
+            max-height: 180px;
+            overflow-y: auto;
+            color: var(--color-accent);
+        }
+        .phase-log p {
+            margin-bottom: 4px;
+            opacity: 0;
+            animation: fadeInLog 0.4s ease forwards;
+        }
+        @keyframes fadeInLog {
+            to { opacity: 1; }
+        }
+        .error-box {
+            background: rgba(255, 43, 43, 0.08);
+            border: 1px solid var(--color-critical);
+            border-radius: 10px;
+            padding: 20px;
+            color: var(--color-critical);
+            margin-top: 20px;
+            display: none;
+        }
+        .btn-retry {
+            margin-top: 20px;
+            background: var(--color-accent);
+            color: #000;
+            border: none;
+            padding: 12px 30px;
+            font-size: 1rem;
+            font-weight: 700;
+            border-radius: 10px;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
+            transition: 0.2s;
+        }
+        .btn-retry:hover { opacity: 0.85; }
+    </style>
+</head>
+<body>
+    <button id="themeToggle" class="theme-toggle" onclick="toggleTheme()" aria-label="Toggle colour theme">
+        <i class="fas fa-sun" id="themeIcon"></i>
+    </button>
+    <div class="container scanning-wrapper">
+        <div class="glass-panel scanning-card">
+            <div class="spinner-ring" id="spinner" aria-hidden="true"></div>
+            <div class="scan-title">Scanning Target…</div>
+            <div class="scan-subtitle" id="subtitleText">
+                Q-Guardian is actively probing the target.<br>This may take up to a few minutes.
+            </div>
+
+            <div class="phase-log" id="phaseLog" aria-live="polite" aria-label="Scan progress log">
+                <p>[ ✓ ] Scan task queued.</p>
+                <p>[ ⟳ ] Nmap engine initializing…</p>
+            </div>
+
+            <div class="error-box" id="errorBox" role="alert"></div>
+
+            <a href="{{ url_for('index') }}" class="btn-retry" id="retryBtn" style="display:none;">
+                <i class="fas fa-redo"></i> Start New Scan
+            </a>
+        </div>
+    </div>
+
+    <!-- (#14) Noscript fallback: shown when JavaScript is disabled -->
+    <noscript>
+        <div style="position:fixed; inset:0; background:rgba(0,0,0,0.85); z-index:9999; display:flex; align-items:center; justify-content:center; padding:20px;">
+            <div style="background:#161b22; border:1px solid #c8ff00; border-radius:12px; padding:30px; max-width:460px; text-align:center; color:#e6edf3;">
+                <p style="font-size:2rem; margin-bottom:12px;">&#9888;</p>
+                <h2 style="color:#c8ff00; margin-bottom:10px;">JavaScript Required</h2>
+                <p style="color:#8b949e; margin-bottom:20px;">Q-Guardian needs JavaScript to poll for scan results. Please enable JavaScript in your browser.</p>
+                <a href="{{ url_for('index') }}" style="background:#c8ff00; color:#000; padding:10px 24px; border-radius:8px; text-decoration:none; font-weight:700;">Back to Home</a>
+            </div>
+        </div>
+    </noscript>
+
+    <script>
+        // (#1 FIX) Theme is handled by shared main.js loaded in <head>
+        // toggleTheme() is available globally from main.js
+
+        // ── Real polling ──
+        const TASK_ID   = "{{ task_id }}";
+        const STATUS_URL = "{{ url_for('api_scan_status', task_id=task_id) }}";
+        const phaseLog   = document.getElementById('phaseLog');
+        const errorBox   = document.getElementById('errorBox');
+        const retryBtn   = document.getElementById('retryBtn');
+        const spinner    = document.getElementById('spinner');
+        const subtitle   = document.getElementById('subtitleText');
+
+        const phases = [
+            "[ ⟳ ] Probing open ports…",
+            "[ ⟳ ] Running service version detection…",
+            "[ ⟳ ] Cross-referencing vulnerability database…",
+            "[ ⟳ ] Calculating risk scores…",
+            "[ ⟳ ] Generating remediation report…",
+        ];
+        let phaseIdx = 0;
+        let phaseInterval = setInterval(() => {
+            if (phaseIdx < phases.length) {
+                const p = document.createElement('p');
+                p.textContent = phases[phaseIdx++];
+                phaseLog.appendChild(p);
+                phaseLog.scrollTop = phaseLog.scrollHeight;
+            }
+        }, 6000);
+
+        function pollStatus() {
+            fetch(STATUS_URL)
+                .then(r => r.json())
+                .then(data => {
+                    if (data.status === 'done') {
+                        clearInterval(phaseInterval);
+                        const p = document.createElement('p');
+                        p.textContent = '[ ✓ ] Scan complete! Loading results…';
+                        phaseLog.appendChild(p);
+                        // Redirect to the results page for this task
+                        window.location.href = "{{ url_for('scan_status_page', task_id=task_id) }}";
+                    } else if (data.status === 'error') {
+                        clearInterval(phaseInterval);
+                        spinner.style.display = 'none';
+                        subtitle.textContent = 'The scan encountered an error.';
+                        errorBox.textContent = '⚠ ' + (data.message || 'Unknown error. Please try again.');
+                        errorBox.style.display = 'block';
+                        retryBtn.style.display = 'inline-block';
+                    } else {
+                        // still pending or running — keep polling
+                        setTimeout(pollStatus, 3000);
+                    }
+                })
+                .catch(() => {
+                    // Network error — keep trying
+                    setTimeout(pollStatus, 5000);
+                });
+        }
+
+        // Begin polling after a short delay to allow server to start the task
+        setTimeout(pollStatus, 2000);
+    </script>
+</body>
+</html>

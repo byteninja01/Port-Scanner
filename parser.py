@@ -13,7 +13,7 @@ def parse_scan_data(scan_result, host):
         },
         "os_matches": []
     }
-    
+
     if host not in scan_result.all_hosts():
         return parsed_data
 
@@ -29,15 +29,17 @@ def parse_scan_data(scan_result, host):
     if 'tcp' in scan_result[host]:
         for port, port_info in scan_result[host]['tcp'].items():
             state = port_info.get('state', 'unknown')
+
+            # (#7 FIX) Count every port exactly once in 'total'.
+            # The old code double-counted ports with unusual states (open|filtered, etc.)
             parsed_data["stats"]["total"] += 1
-            
+
+            # Increment the matching bucket (open / closed / filtered)
             if state in parsed_data["stats"]:
                 parsed_data["stats"][state] += 1
-            elif state != 'unknown':
-                # e.g., unfiltered, open|filtered
-                parsed_data["stats"]["total"] += 1 # keeping logic simple, if it maps somewhere else
-                
-            # We capture open ports for risk analysis and detailed display
+            # States like "open|filtered" or "unfiltered" are counted in total only
+
+            # Capture open ports for risk analysis and detailed display
             if state == 'open':
                 parsed_data["ports"].append({
                     "port": int(port),
@@ -48,5 +50,5 @@ def parse_scan_data(scan_result, host):
                     "extrainfo": port_info.get('extrainfo', ''),
                     "cpe": port_info.get('cpe', '')
                 })
-                
+
     return parsed_data

@@ -3,9 +3,14 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Smart Port Scanner Dashboard</title>
+    <title>Smart Port Scanner Dashboard — Q-Guardian</title>
+    <meta name="description" content="Q-Guardian Smart Port Scanner: identify open ports, assess risk levels, and generate professional security reports. For authorised security professionals only.">
+    <meta name="author" content="Q-Guardian">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🛡️</text></svg>">
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- FIX: Shared theme JS loaded once instead of duplicated per-page -->
+    <script src="{{ url_for('static', filename='js/main.js') }}" defer></script>
     <style>
         /* ── Hero layout ── */
         .hero-split {
@@ -183,7 +188,7 @@
     </style>
 </head>
 <body>
-    <button id="themeToggle" class="theme-toggle" onclick="toggleTheme()">
+    <button id="themeToggle" class="theme-toggle" onclick="toggleTheme()" aria-label="Toggle colour theme">
         <i class="fas fa-sun" id="themeIcon"></i>
     </button>
     <div class="container fade-in">
@@ -233,7 +238,7 @@
                             </select>
                         </div>
                         <div style="display:flex; gap:15px; margin-top:10px; flex-wrap:wrap;">
-                            <button type="submit" class="scan-btn" id="scanBtn" onclick="showLoading(event)">
+                        <button type="submit" class="scan-btn" id="scanBtn">
                                 <i class="fas fa-search"></i> Initiate Scan
                             </button>
                             <button type="button" class="btn-action" style="padding:18px 30px; font-size:1.1rem; border-radius:12px;" onclick="prefillDemo()">
@@ -242,12 +247,9 @@
                         </div>
                     </form>
 
-                    <div id="loadingIndicator" style="display:none; margin-top:30px; color:var(--color-accent); text-align:left;">
-                        <i class="fas fa-spinner fa-spin fa-3x" style="margin-bottom:20px;"></i>
-                        <h3 id="loadingPhaseText">Initializing Nmap Engine...</h3>
-                        <p style="margin-top:10px; color:var(--text-secondary);">This may take a few seconds to a few minutes depending on scan type.</p>
-                    </div>
                 </div>
+
+                <!-- Loading overlay is now handled by scanning.html (real polling page) -->
 
                 <!-- ── Right: Plug & Socket Stage ── -->
                 <div class="plug-stage" id="plugStage">
@@ -317,8 +319,13 @@
                         Plug SVG (2-prong + ground, neon blue outline)
                         Placed bottom-center of stage. 100×200 viewBox.
                         The "tip" (prong ends) is at top of SVG at y≈0.
+                        FIX: Added role/aria-label for accessibility.
                     -->
-                    <svg id="plugSvg" width="100" height="190" viewBox="0 0 100 190" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <svg id="plugSvg" width="100" height="190" viewBox="0 0 100 190" fill="none"
+                         xmlns="http://www.w3.org/2000/svg"
+                         role="button"
+                         aria-label="Drag plug upward to connect and scan"
+                         tabindex="0">
                         <!-- prongs -->
                         <rect x="31" y="0"  width="14" height="36" rx="4" stroke="#00c8ff" stroke-width="2" fill="rgba(0,40,60,0.7)"/>
                         <rect x="55" y="0"  width="14" height="36" rx="4" stroke="#00c8ff" stroke-width="2" fill="rgba(0,40,60,0.7)"/>
@@ -564,43 +571,6 @@
         }
     }
 
-    /* ─────────── LOADING UX ─────────── */
-    function showLoading(e) {
-        if (!form.reportValidity()) return;
-        document.getElementById('scanBtn').style.display = 'none';
-        document.getElementById('loadingIndicator').style.display = 'block';
-        const phases = [
-            "Initializing Nmap Engine...",
-            "Discovering target reachability...",
-            "Scanning for open ports...",
-            "Performing service version detection...",
-            "Checking vulnerabilities matching services...",
-            "Aggregating final risk data..."
-        ];
-        let i = 1;
-        const pt = document.getElementById('loadingPhaseText');
-        setInterval(() => { if (i < phases.length) { pt.innerText = phases[i]; i++; } }, 4000);
-    }
-
-    /* ─────────── THEME ─────────── */
-    function toggleTheme() {
-        const html = document.documentElement;
-        const icon = document.getElementById('themeIcon');
-        if (html.getAttribute('data-theme') === 'dark') {
-            html.setAttribute('data-theme', 'light');
-            icon.className = 'fas fa-moon';
-            localStorage.setItem('spsd_theme', 'light');
-        } else {
-            html.setAttribute('data-theme', 'dark');
-            icon.className = 'fas fa-sun';
-            localStorage.setItem('spsd_theme', 'dark');
-        }
-    }
-    if (localStorage.getItem('spsd_theme') === 'light') {
-        document.documentElement.setAttribute('data-theme','light');
-        document.getElementById('themeIcon').className = 'fas fa-moon';
-    }
-
     /* ─────────── DEMO PRE-FILL ─────────── */
     function prefillDemo() {
         targetInp.value = 'scanme.nmap.org';
@@ -610,6 +580,10 @@
         targetInp.style.boxShadow = '0 0 0 3px rgba(200,255,0,0.4)';
         setTimeout(() => targetInp.style.boxShadow = '', 1200);
     }
+
+    // FIX: Theme logic removed — handled by shared main.js
+    // The loading overlay is also removed as the form now
+    // redirects to the new /scan/<task_id> polling page.
 
     // Recalculate wire on resize
     window.addEventListener('resize', drawWire);
